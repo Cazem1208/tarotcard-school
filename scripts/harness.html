@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<body style="margin:0;background:#171228">
+<canvas id="c" width="600" height="900" style="width:600px"></canvas>
+<script type="module">
+  import { createPlayer } from '../src/summon/player';
+  import { createSound } from '../src/summon/sound';
+  import { CARDS } from '../src/data/cards';
+  import * as emperor from '../src/summon/cards/emperor';
+  import * as tower from '../src/summon/cards/tower';
+  import * as star from '../src/summon/cards/star';
+  import { sheet, FACE_W, FACE_H } from '../src/summon/paper';
+  const id = Number(location.hash.slice(1) || 4);
+  const summon = { 4: emperor, 16: tower, 17: star }[id].create();
+  const face = sheet(FACE_W, FACE_H); summon.paintFace(face.getContext('2d'));
+  const p = createPlayer(document.getElementById('c'), { card: CARDS[id], summon, face, settings: { mute: true, lessShake: false }, sound: createSound() });
+  document.getElementById('c').onclick = () => p.play();
+  window.ready = true;
+</script>
