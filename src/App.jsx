@@ -8,6 +8,7 @@ import { Lessons } from './screens/Lessons';
 import { Lesson } from './screens/Lesson';
 import { Reading } from './screens/Reading';
 import { Sky } from './components/Sky';
+import { Stardust } from './components/Stardust';
 
 // even reading window.localStorage can throw when storage is blocked
 const storage = () => { try { return window.localStorage; } catch { return null; } };
@@ -28,12 +29,13 @@ export function App() {
   return (
     <>
       <Sky />
+      <Stardust active={route.screen === 'home'} />
       <nav className="top">
         <a href="#/">Card School</a>
         <span>{[['library', 'Library'], ['reading', 'Ask the Stars'], ['lessons', 'Lessons']].map(([to, name]) =>
           <a key={to} href={`#/${to}`} aria-current={route.screen.startsWith(to.slice(0, 4)) ? 'page' : undefined}>{name}</a>)}</span>
       </nav>
-      {route.screen === 'home' && <Home />}
+      {route.screen === 'home' && <Home save={save} onSave={onSave} />}
       {route.screen === 'library' && <Library />}
       {route.screen === 'card' && <CardPage key={route.id} id={route.id} save={save} onSave={onSave} />}
       {route.screen === 'reading' && <Reading save={save} onSave={onSave} memory={table.current} />}

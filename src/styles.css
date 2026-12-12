@@ -46,11 +46,11 @@ button:disabled { cursor: default; opacity: .55; }
 :focus-visible { outline: 3px solid var(--moon); outline-offset: 3px; }
 
 /* ---- the home table ---- */
-.home { position: relative; text-align: center; max-width: 1366px; padding-top: 0; padding-bottom: 8px; overflow: clip; }
+.home { position: relative; text-align: center; max-width: 1366px; padding-top: 0; padding-bottom: 8px; min-height: calc(100vh - 56px); overflow-x: clip; }
 .home header h1 { font-size: clamp(2.6rem, min(9vh, 13vw), 5.2rem); margin: 0; text-shadow: 0 0 34px rgba(255, 214, 120, .45), 0 5px 0 #0a1030; }
 .home header p { margin: 4px 0 0; font-size: 1.15rem; }
-.table { position: relative; height: clamp(250px, 44vh, 400px); }
-.wheel { position: absolute; left: 50%; top: 50%; width: min(150vh, 130%, 800px); aspect-ratio: 1; translate: -50% -42%; opacity: .34; animation: turn 240s linear infinite; pointer-events: none; }
+.table { position: relative; height: clamp(230px, 39vh, 400px); }
+.wheel { position: fixed; z-index: -1; left: 50%; top: 56vh; width: min(128vh, 110vw, 820px); aspect-ratio: 1; translate: -50% -50%; opacity: .34; animation: turn 240s linear infinite; pointer-events: none; }
 @keyframes turn { to { rotate: 360deg; } }
 .fan { list-style: none; margin: 0; padding: 0; height: 100%; position: relative; --w: clamp(105px, 21vh, 185px); }
 .fan li { position: absolute; left: 50%; top: 18px; width: var(--w); translate: calc(-50% + var(--k) * var(--w) * .54) calc(var(--k) * var(--k) * 7px); rotate: calc(var(--k) * 7.5deg); transform-origin: 50% 100%; z-index: calc(10 - var(--k) * var(--k)); animation: deal .7s cubic-bezier(.2, .9, .3, 1.15) backwards; animation-delay: calc((var(--k) + 3) * 80ms); }
@@ -74,12 +74,28 @@ button:disabled { cursor: default; opacity: .55; }
 .tome { display: flex !important; justify-content: center; }
 .tome em { width: 96px; height: 122px; display: flex; align-items: center; justify-content: center; margin-top: 2px; rotate: 6deg; background: var(--wine); border-left: 12px solid #3f121e; border-radius: 5px 12px 12px 5px; box-shadow: 0 10px 14px rgba(0, 0, 0, .5), inset 0 0 0 7px var(--wine), inset 0 0 0 9px var(--thread); font: 600 1.35rem/1 var(--gothic); color: var(--gold); }
 .later { list-style: none; display: flex; justify-content: center; gap: 30px; padding: 0; margin: 12px 0 0; color: #b9bbdc; font-size: .9rem; }
-.candle { position: absolute; top: 70px; width: 34px; }
-.candle.left { left: 5%; } .candle.right { right: 5%; top: 130px; }
-.candle b { display: block; height: 84px; margin-top: 36px; background: linear-gradient(90deg, #cdbf9c, #f6ecd0 45%, #c4b592); border-radius: 6px 6px 2px 2px; box-shadow: 0 9px 0 -2px #a8842f; }
-.candle i { position: absolute; left: 7px; top: 0; width: 20px; height: 34px; border-radius: 50% 50% 46% 46% / 70% 70% 30% 30%; background: radial-gradient(circle at 50% 75%, #fff6c8, #ffb347 60%, #e8642a); box-shadow: 0 0 30px 14px rgba(255, 176, 74, .42), 0 0 90px 46px rgba(255, 176, 74, .18); animation: flicker 1.9s steps(9) infinite; transform-origin: 50% 100%; }
-.candle.right i { animation-delay: -.8s; }
-@keyframes flicker { 0%, 100% { scale: 1 1; } 30% { scale: .9 1.14; rotate: -3deg; } 55% { scale: 1.08 .92; } 75% { scale: .94 1.07; rotate: 3deg; } }
+/* paper stars on threads, hung from the top of the screen */
+.lanterns span { position: absolute; top: -56px; width: var(--size); margin-left: calc(var(--size) / -2); padding-top: var(--drop); transform-origin: 50% 0; animation: sway 7s ease-in-out infinite; pointer-events: none; }
+.lanterns span::before { content: ''; position: absolute; left: 50%; top: 0; height: calc(var(--drop) + 4px); border-left: 1.5px solid rgba(201, 162, 74, .8); }
+.lanterns svg { display: block; width: 100%; position: relative; filter: drop-shadow(0 0 14px rgba(255, 205, 100, .8)) drop-shadow(0 0 44px rgba(255, 180, 80, .4)); animation: breathe 4s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+@keyframes breathe { 50% { filter: drop-shadow(0 0 22px rgba(255, 215, 120, 1)) drop-shadow(0 0 70px rgba(255, 180, 80, .55)); } }
+.music { position: absolute; right: 16px; bottom: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; z-index: 40; }
+.music button { padding: 5px 14px; font-size: .85rem; }
+.music p { margin: 0; order: -1; font-size: .85rem; color: var(--moon); animation: twinkle 2.4s ease-in-out infinite; }
+.stardust { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+/* the fan breathes, and the card you point at leans toward you */
+.fan img { position: relative; }
+.fan li > a { transform: perspective(700px) rotateY(calc(var(--mx, 0) * 22deg)) rotateX(calc(var(--my, 0) * -18deg)); position: relative; animation: float 6s ease-in-out infinite; animation-delay: calc(var(--k) * -.8s); }
+.fan li > a::after { content: ''; position: absolute; inset: 0; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; background: radial-gradient(circle at calc((var(--mx, 0) + .5) * 100%) calc((var(--my, 0) + .5) * 100%), rgba(255, 255, 255, .55), transparent 55%); mix-blend-mode: soft-light; }
+.fan li > a:hover::after { opacity: 1; }
+@keyframes float { 50% { margin-top: -7px; } }
+/* the deck spreads and the book glows when you reach for them */
+.deck .back { transition: translate .3s ease, rotate .3s ease; }
+.library-door:hover .back:nth-child(1), .library-door:focus-visible .back:nth-child(1) { translate: -34px 4px; rotate: -18deg; }
+.library-door:hover .back:nth-child(3), .library-door:focus-visible .back:nth-child(3) { translate: 40px 0; rotate: 6deg; }
+.tome em { transition: rotate .3s ease, box-shadow .3s ease; }
+.thing:hover .tome em { rotate: -3deg; box-shadow: 0 10px 14px rgba(0, 0, 0, .5), 0 0 34px 8px rgba(255, 214, 120, .65), inset 0 0 0 7px var(--wine), inset 0 0 0 9px var(--thread); }
 
 /* ---- library ---- */
 .library header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
@@ -313,7 +329,7 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
   .run { flex-direction: row; justify-content: center; margin: 10px 0 16px; }
   .ask { grid-template-columns: 1fr; max-width: 640px; }
   .pages { max-height: none; margin-top: 18px; }
-  .candle, .sky .moon { display: none; }
+  .lanterns, .sky .moon { display: none; }
   .reading { overflow-x: clip; }
   /* too narrow for a fan: lay the whole deck out in rows, each card easy to tap */
   .hand { height: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; margin-top: 14px; }

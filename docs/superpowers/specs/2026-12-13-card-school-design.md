@@ -122,3 +122,7 @@ Asked for by the player: the night-sky look (mock C) as the theme, the table hom
 ## Change: summon inside the reading
 
 A turned card summons on the reading page itself, using the card page (1909 original, summon with its controls and sound, full meaning), with what it says for the chosen topic on top. "Turn all the cards" goes left to right and waits for each summon to finish; only one card is ever playing. The drawn cards sit in a rail beside it. The table's music hushes while a card is showing.
+
+## Change: a livelier home page
+
+Candles replaced by hanging paper star lanterns. A music-box tune plays on the home page (after the first tap, as browsers require) with a mute button. Each thing you pick up has its own sound: deck (library), shuffle (Ask the Stars), page (lessons), flip (a fan card), and a soft brush on hover. Gold dust follows the pointer and bursts on a tap; fan cards lean toward the pointer; the deck spreads and the book glows on hover. Reduced motion turns the movement off.
