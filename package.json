@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "standalone": "python3 scripts/standalone.py"
   },
   "dependencies": {
     "react": "^19.3.1",

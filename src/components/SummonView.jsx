@@ -10,7 +10,10 @@ export function SummonView({ card, settings, onSettings }) {
   useEffect(() => {
     const sound = createSound();
     player.current = createPlayer(canvas.current, { card, summon: summonFor(card.id), face: getFace(card.id), settings, sound });
-    return () => { player.current.destroy(); sound.dispose(); };
+    const watch = globalThis.IntersectionObserver
+      && new IntersectionObserver(entries => player.current.setVisible(entries.at(-1).isIntersecting));
+    watch?.observe(canvas.current);
+    return () => { watch?.disconnect(); player.current.destroy(); sound.dispose(); };
   }, [card]); // settings are applied below without restarting the show
 
   useEffect(() => { player.current.setSettings(settings); }, [settings]);

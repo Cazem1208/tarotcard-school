@@ -10,6 +10,7 @@ export function Original({ cardId, turned = false }) {
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         <img className={turned ? 'turned' : undefined} src={originalUrl(cardId)} alt={`1909 original of ${CARDS[cardId].name}`} />
       </button>
+      <span className="year" aria-hidden="true">1909</span>
       <figcaption>1909 original, by Pamela Colman Smith</figcaption>
     </figure>
   );

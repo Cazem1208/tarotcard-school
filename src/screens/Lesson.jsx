@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CARDS } from '../data/cards';
 import { LESSONS } from '../logic/lessons';
 import { buildQuiz, passed } from '../logic/quiz';
@@ -11,6 +11,9 @@ export function Lesson({ id, save, onSave, rng = Math.random }) {
   const [at, setAt] = useState(0);
   const [picked, setPicked] = useState(null);
   const [right, setRight] = useState(0);
+  const after = useRef(null);
+  // on a short screen the result and Next would otherwise sit below the fold
+  useEffect(() => { if (picked !== null) after.current?.scrollIntoView?.({ block: 'nearest' }); }, [picked]);
   const side = card => (lesson.reversed ? card.reversed : card);
   const turned = lesson.reversed ? 'turned' : undefined;
 
@@ -73,7 +76,7 @@ export function Lesson({ id, save, onSave, rng = Math.random }) {
         ))}
       </div>
       {answered && (
-        <div className="after">
+        <div className="after" ref={after}>
           <p role="status">{picked === q.cardId ? 'Correct.' : `Not quite. It is ${card.name}.`}</p>
           <button type="button" className="primary" onClick={next}>Next</button>
         </div>

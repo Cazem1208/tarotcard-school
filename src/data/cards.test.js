@@ -16,6 +16,9 @@ test('22 cards, complete and distinct', () => {
       expect(s).not.toContain(c.name.replace(/^The /, ''));
     }
   }
+  const symbol = (id, thing) => CARDS[id].symbols.find(s => s.thing === thing).means;
+  expect(symbol(5, 'The two students')).toMatch(/teaching/i);
+  expect(symbol(20, 'The red cross flag')).toMatch(/new life/i);
   expect(CARDS[4].keywords).toEqual(['Authority', 'Structure', 'Stability']);
   expect(CARDS[16].keywords).toEqual(['Upheaval', 'Sudden change', 'Truth']);
   expect(CARDS[17].keywords).toEqual(['Hope', 'Healing', 'Renewal']);

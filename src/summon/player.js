@@ -2,6 +2,7 @@
 import { W, H, clamp, dusk, banner, drawCard } from './paper';
 
 const FLIP = 0.7, ACT = 2.3, PLAIN_BANNER = 0.4, STALE = 0.25;
+const LINGER = 8; // seconds a summon keeps moving after it has finished, then the picture rests
 
 // Events that are due now. Ones missed by more than a moment are dropped so sounds never pile up.
 export function dueEvents(events, fired, u) {
@@ -18,7 +19,7 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
   now = () => performance.now(), raf = f => requestAnimationFrame(f), caf = id => cancelAnimationFrame(id) }) {
   const g = canvas.getContext('2d');
   const label = `${card.numeral}  ${card.name}`;
-  let start = null, frameId = null, previous = 0, gentle = false, revealed = false, dead = false, bits = [];
+  let start = null, frameId = null, previous = 0, gentle = false, revealed = false, dead = false, visible = true, bits = [];
   const fired = new Set();
 
   const seconds = () => (now() - start) / 1000;
@@ -68,6 +69,9 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     }
   }
 
+  const restsAt = () => endsAt() + (summon ? LINGER : 1);
+  const schedule = () => { if (visible && !dead && frameId === null) frameId = raf(tick); };
+
   function tick() {
     frameId = null;
     const time = now(), t = seconds();
@@ -75,7 +79,7 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     if (!revealed && t >= FLIP) { revealed = true; if (t - FLIP <= STALE) sound.play('reveal'); }
     if (summon && t >= ACT) for (const e of dueEvents(summon.events, fired, t - ACT)) e.run(fx);
     render();
-    if (summon || t < FLIP + PLAIN_BANNER + 1) frameId = raf(tick); // summons keep breathing
+    if (t < restsAt()) schedule();
   }
 
   function halt() {
@@ -91,7 +95,7 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
       if (dead) return;
       halt(); revealed = false; start = previous = now();
       sound.play('flip'); // made inside the tap, or phones block the audio
-      frameId = raf(tick);
+      schedule();
     },
     skip() {
       if (dead) return;
@@ -99,7 +103,13 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
       summon?.events.forEach(e => fired.add(e));
       previous = now(); start = previous - (endsAt() + 0.7) * 1000;
       render();
-      if (summon) frameId = raf(tick);
+      if (summon) schedule();
+    },
+    // nothing is redrawn while the card is scrolled out of sight
+    setVisible(value) {
+      visible = value;
+      if (!value) { if (frameId !== null) caf(frameId); frameId = null; }
+      else if (start !== null && seconds() < restsAt() + 0.1) { previous = now(); schedule(); }
     },
     destroy() { halt(); dead = true; },
   };

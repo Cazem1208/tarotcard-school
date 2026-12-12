@@ -67,3 +67,20 @@ test('card without a summon still flips, finishes and then rests', () => {
   step(1500);
   expect(pending.size).toBe(0);
 });
+
+test('the picture rests a while after the show, to spare a weak phone', () => {
+  p.play(); step(2300 + 2500 + 1000);
+  expect(pending.size).toBe(1); // still breathing
+  step(9000);
+  expect(pending.size).toBe(0);
+  p.play(); expect(pending.size).toBe(1);
+});
+test('nothing is redrawn while the card is scrolled out of sight', () => {
+  p.play(); step(100);
+  p.setVisible(false);
+  expect(pending.size).toBe(0);
+  p.setVisible(true);
+  expect(pending.size).toBe(1);
+  p.destroy(); p.setVisible(true);
+  expect(pending.size).toBe(0);
+});

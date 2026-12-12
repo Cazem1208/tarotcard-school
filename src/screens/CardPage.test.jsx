@@ -27,6 +27,17 @@ test('the 1909 original is beside the card and opens large on tap', () => {
   fireEvent.click(button); expect(button.getAttribute('aria-expanded')).toBe('true');
   fireEvent.click(button); expect(button.getAttribute('aria-expanded')).toBe('false');
 });
+test('the show is paused while the card is scrolled away', () => {
+  let report;
+  globalThis.IntersectionObserver = class { constructor(f) { report = f; } observe() {} disconnect() {} };
+  const cancel = vi.spyOn(window, 'cancelAnimationFrame');
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+  cancel.mockClear();
+  report([{ isIntersecting: false }]);
+  expect(cancel).toHaveBeenCalled();
+  cancel.mockRestore(); delete globalThis.IntersectionObserver;
+});
 test('mute is saved', () => {
   show();
   fireEvent.click(screen.getByRole('button', { name: 'Mute' }));

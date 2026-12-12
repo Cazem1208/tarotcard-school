@@ -28,10 +28,27 @@ with sync_playwright() as p:
                     r = box(pg, sel)
                     if r['y'] + r['height'] > h + 0.5 or r['x'] + r['width'] > w + 0.5:
                         problems.append(f'{w}x{h} card: {sel} off screen {r}')
+                pg.locator('.original button').click()
+                if not pg.get_by_text('1909 original, by Pamela Colman Smith').is_visible():
+                    problems.append(f'{w}x{h} card: 1909 label hidden on the opened original')
+                pg.locator('.original button').click()
                 pg.get_by_role('button', name='Play').click(); pg.wait_for_timeout(9000)
             wide = pg.evaluate('document.documentElement.scrollWidth')
             if wide > w: problems.append(f'{w}x{h} {name}: sideways scroll ({wide})')
             pg.screenshot(path=str(out / f'{name}-{w}x{h}.png'))
+        pg.close()
+
+    # after answering, the result and Next must be on a short screen (address bar showing)
+    for w, h in [(360, 640), (360, 540)]:
+        pg = b.new_page(viewport={'width': w, 'height': h})
+        pg.goto(URL + '#/lesson/0'); pg.get_by_role('button', name='Start quiz').click()
+        for i in range(5):
+            pg.get_by_test_id('option').first.click(); pg.wait_for_timeout(300)
+            for loc in (pg.get_by_role('status'), pg.get_by_role('button', name='Next')):
+                r = loc.bounding_box()
+                if r['y'] < -0.5 or r['y'] + r['height'] > h + 0.5:
+                    problems.append(f'{w}x{h} quiz question {i + 1}: result or Next off screen')
+            pg.get_by_role('button', name='Next').click(); pg.wait_for_timeout(200)
         pg.close()
 
     # speed with a CPU four times slower
