@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / 'shots'; out.mkdir(exist_ok=True)
 URL = 'http://localhost:5173/'
-SIZES = [(1366, 768), (360, 780), (360, 640)]
+SIZES = [(1366, 768), (1920, 1080), (1000, 700), (360, 780), (360, 640)]
 problems = []
 
 def box(pg, sel):
@@ -24,15 +24,16 @@ with sync_playwright() as p:
                 low = max(x.bounding_box()['y'] + x.bounding_box()['height'] for x in pg.get_by_test_id('option').all())
                 if low > h: problems.append(f'{w}x{h} quiz: answers end at {low:.0f}')
             if name == 'card':
-                for sel in ['.summon canvas', '.controls button >> nth=0', '.controls button >> nth=3', '.original img']:
-                    r = box(pg, sel)
-                    if r['y'] + r['height'] > h + 0.5 or r['x'] + r['width'] > w + 0.5:
-                        problems.append(f'{w}x{h} card: {sel} off screen {r}')
-                pg.locator('.original button').click()
-                if not pg.get_by_text('1909 original, by Pamela Colman Smith').is_visible():
-                    problems.append(f'{w}x{h} card: 1909 label hidden on the opened original')
-                pg.locator('.original button').click()
-                pg.get_by_role('button', name='Play').click(); pg.wait_for_timeout(9000)
+                pieces = ['.summon canvas', '.controls button >> nth=0', '.controls button >> nth=4']
+                if w >= 900: pieces += ['.reference img', 'article h1']
+                for focus, sel in [(None, None), ('original', '.reference button'), ('text', 'article h1'), ('card', 'canvas')]:
+                    if sel: pg.locator(sel).click(); pg.wait_for_timeout(700)
+                    if w < 900: continue
+                    for piece in pieces:
+                        r = box(pg, piece)
+                        if r['y'] + r['height'] > h + 0.5 or r['x'] + r['width'] > w + 0.5 or r['x'] < -0.5:
+                            problems.append(f'{w}x{h} card, {focus or "rest"}: {piece} off screen {r}')
+                pg.wait_for_timeout(7000)
             wide = pg.evaluate('document.documentElement.scrollWidth')
             if wide > w: problems.append(f'{w}x{h} {name}: sideways scroll ({wide})')
             pg.screenshot(path=str(out / f'{name}-{w}x{h}.png'))
@@ -54,12 +55,12 @@ with sync_playwright() as p:
     # speed with a CPU four times slower
     pg = b.new_page(viewport={'width': 360, 'height': 780})
     cdp = pg.context.new_cdp_session(pg); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
-    for card in (4, 16, 17, 0):
+    for card in range(22):
         pg.goto('about:blank'); pg.goto(URL + f'#/card/{card}')
         t = pg.evaluate("""() => new Promise(done => { const look = () => document.querySelector('canvas') ? done(performance.now()) : setTimeout(look, 20); look(); })""")
         pg.get_by_role('button', name='Play').click()
         frames = pg.evaluate("""() => new Promise(done => { const gaps = []; let last = performance.now(); const start = last;
-          const f = now => { gaps.push(now - last); last = now; now - start < 9000 ? requestAnimationFrame(f) : done(gaps) }; requestAnimationFrame(f) })""")
+          const f = now => { gaps.push(now - last); last = now; now - start < 7000 ? requestAnimationFrame(f) : done(gaps) }; requestAnimationFrame(f) })""")
         frames = sorted(frames[1:])
         print(f'card {card}: ready {t/1000:.1f}s, frame avg {sum(frames)/len(frames):.0f}ms, 95th {frames[int(len(frames)*.95)]:.0f}ms')
     pg.goto('about:blank'); pg.goto(URL + '#/library')

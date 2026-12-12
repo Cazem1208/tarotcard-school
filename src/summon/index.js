@@ -1,9 +1,35 @@
 // Which card has which summon. Add a new card's summon here.
+import * as fool from './cards/fool';
+import * as magician from './cards/magician';
+import * as priestess from './cards/priestess';
+import * as empress from './cards/empress';
+import * as hierophant from './cards/hierophant';
+import * as lovers from './cards/lovers';
+import * as chariot from './cards/chariot';
+import * as strength from './cards/strength';
+import * as hermit from './cards/hermit';
+import * as wheel from './cards/wheel';
+import * as justice from './cards/justice';
+import * as hanged from './cards/hanged';
+import * as death from './cards/death';
+import * as temperance from './cards/temperance';
+import * as devil from './cards/devil';
+import * as moon from './cards/moon';
+import * as sun from './cards/sun';
+import * as judgement from './cards/judgement';
+import * as world from './cards/world';
 import * as emperor from './cards/emperor';
 import * as tower from './cards/tower';
 import * as star from './cards/star';
 
-const BUILT = { 4: emperor, 16: tower, 17: star };
-const made = {};
+const BUILT = { 0: fool, 1: magician, 2: priestess, 3: empress, 5: hierophant, 6: lovers, 7: chariot, 8: strength, 9: hermit, 10: wheel, 11: justice, 12: hanged, 13: death, 14: temperance, 15: devil, 4: emperor, 16: tower, 17: star, 18: moon, 19: sun, 20: judgement, 21: world };
+// Each summon holds several full-size pictures, so only the last few stay in memory.
+const KEEP = 3, made = new Map();
 
-export const summonFor = id => (BUILT[id] ? (made[id] ??= BUILT[id].create()) : null);
+export function summonFor(id) {
+  if (!BUILT[id]) return null;
+  const summon = made.get(id) ?? BUILT[id].create();
+  made.delete(id); made.set(id, summon);
+  if (made.size > KEEP) made.delete(made.keys().next().value);
+  return summon;
+}

@@ -102,3 +102,9 @@ Colours and fonts, file layout, animation library (canvas or PixiJS).
 
 ## Done when
 She can open any of the 22 cards, finish the lessons, and watch The Emperor, The Tower and The Star summon, on the laptop and on her phone.
+
+## Changes asked for after the first build (2026-12-13)
+
+- All 22 cards have their own story summon.
+- A summon keeps moving until the viewer pauses it; it can be replayed.
+- The card page is original (smaller), our card, description. Choosing one expands it smoothly.

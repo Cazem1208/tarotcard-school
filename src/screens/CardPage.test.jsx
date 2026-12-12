@@ -18,14 +18,45 @@ test('upright shows first, the rest opens on tap', () => {
   for (const t of ['Reversed', 'Symbols', 'Love', 'Work', 'Money'])
     expect(screen.getByText(t).closest('details').open).toBe(false);
 });
-test('the 1909 original is beside the card and opens large on tap', () => {
+const page = () => document.querySelector('.card-page');
+test('the 1909 original is beside the card and expands on tap', () => {
   show();
   const img = screen.getByRole('img', { name: '1909 original of The Tower' });
   expect(img.getAttribute('src')).toBe(originalUrl(16));
   expect(screen.getByText('1909 original, by Pamela Colman Smith')).toBeTruthy();
   const button = img.closest('button');
-  fireEvent.click(button); expect(button.getAttribute('aria-expanded')).toBe('true');
-  fireEvent.click(button); expect(button.getAttribute('aria-expanded')).toBe('false');
+  fireEvent.click(button);
+  expect(page().dataset.focus).toBe('original');
+  expect(button.getAttribute('aria-expanded')).toBe('true');
+  fireEvent.click(button); expect(page().dataset.focus).toBe('none');
+});
+test('the description expands and stays expanded while it is read', () => {
+  show();
+  fireEvent.click(screen.getByText(CARDS[16].upright));
+  expect(page().dataset.focus).toBe('text');
+  fireEvent.click(screen.getByText('Love'));
+  expect(page().dataset.focus).toBe('text');
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(page().dataset.focus).toBe('none');
+});
+test('tapping our card summons and expands it, tapping again shrinks it', () => {
+  show();
+  const canvas = document.querySelector('canvas');
+  fireEvent.click(canvas);
+  expect(page().dataset.focus).toBe('card');
+  expect(screen.getByRole('button', { name: 'Replay' })).toBeTruthy();
+  fireEvent.click(canvas);
+  expect(page().dataset.focus).toBe('none');
+});
+test('the show can be paused, resumed and replayed', () => {
+  show();
+  expect(screen.getByRole('button', { name: 'Pause' }).disabled).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Replay' }));
+  expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
 });
 test('the show is paused while the card is scrolled away', () => {
   let report;
@@ -43,9 +74,9 @@ test('mute is saved', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Mute' }));
   expect(onSave).toHaveBeenCalledWith({ passed: [], settings: { mute: true, lessShake: false } });
 });
-test('has the four show buttons and links to the neighbours', () => {
+test('has the show buttons and links to the neighbours', () => {
   show(0);
-  for (const name of ['Play', 'Skip', 'Less shaking', 'Mute']) expect(screen.getByRole('button', { name })).toBeTruthy();
+  for (const name of ['Play', 'Pause', 'Skip', 'Less shaking', 'Mute']) expect(screen.getByRole('button', { name })).toBeTruthy();
   expect(screen.getByRole('link', { name: /The Magician/ }).getAttribute('href')).toBe('#/card/1');
   expect(screen.queryByRole('link', { name: /The World/ })).toBeNull();
 });

@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<body style="margin:0;background:#fff;display:flex;flex-wrap:wrap;gap:6px;width:1500px">
+<script type="module">
+  // scripts/sheet.html#0,1,2 — each card early, finished and a moment later
+  import { createPlayer } from '../src/summon/player';
+  import { summonFor } from '../src/summon/index';
+  import { getFace } from '../src/summon/faces';
+  import { CARDS } from '../src/data/cards';
+  const quiet = { play() {}, setMuted() {}, stop() {} };
+  for (const id of location.hash.slice(1).split(',').map(Number)) {
+    const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 900; canvas.style.width = '244px';
+    let time = 0, next = null;
+    const summon = summonFor(id), face = getFace(id);
+    const times = [1.0, summon.settleAt + .2, summon.settleAt + 2.3];
+    const player = createPlayer(canvas, { card: CARDS[id], summon, face, settings: { mute: true, lessShake: true }, sound: quiet,
+      now: () => time, raf: f => (next = f, 1), caf: () => {} });
+    player.play();
+    let at = 0;
+    for (const t of times) {
+      while (at < 2.3 + t) { at += .033; time = at * 1000; const f = next; next = null; f?.(time); }
+      const shot = document.createElement('canvas'); shot.width = 244; shot.height = 366;
+      shot.getContext('2d').drawImage(canvas, 0, 0, 244, 366); document.body.append(shot);
+    }
+  }
+  window.ready = true;
+</script>

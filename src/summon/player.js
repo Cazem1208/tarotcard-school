@@ -2,7 +2,6 @@
 import { W, H, clamp, dusk, banner, drawCard } from './paper';
 
 const FLIP = 0.7, ACT = 2.3, PLAIN_BANNER = 0.4, STALE = 0.25;
-const LINGER = 8; // seconds a summon keeps moving after it has finished, then the picture rests
 
 // Events that are due now. Ones missed by more than a moment are dropped so sounds never pile up.
 export function dueEvents(events, fired, u) {
@@ -19,10 +18,10 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
   now = () => performance.now(), raf = f => requestAnimationFrame(f), caf = id => cancelAnimationFrame(id) }) {
   const g = canvas.getContext('2d');
   const label = `${card.numeral}  ${card.name}`;
-  let start = null, frameId = null, previous = 0, gentle = false, revealed = false, dead = false, visible = true, bits = [];
+  let start = null, frameId = null, previous = 0, gentle = false, revealed = false, dead = false, visible = true, pausedAt = null, bits = [];
   const fired = new Set();
 
-  const seconds = () => (now() - start) / 1000;
+  const seconds = () => ((pausedAt ?? now()) - start) / 1000;
   const endsAt = () => (summon ? ACT + summon.settleAt : FLIP + PLAIN_BANNER);
   const phase = () => {
     if (start === null) return 'back';
@@ -69,8 +68,9 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     }
   }
 
-  const restsAt = () => endsAt() + (summon ? LINGER : 1);
-  const schedule = () => { if (visible && !dead && frameId === null) frameId = raf(tick); };
+  // a summon keeps moving until it is paused; a card without one has nothing left to move
+  const moving = () => start !== null && pausedAt === null && (!!summon || seconds() < endsAt() + 1);
+  const schedule = () => { if (visible && !dead && frameId === null && moving()) frameId = raf(tick); };
 
   function tick() {
     frameId = null;
@@ -79,18 +79,27 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     if (!revealed && t >= FLIP) { revealed = true; if (t - FLIP <= STALE) sound.play('reveal'); }
     if (summon && t >= ACT) for (const e of dueEvents(summon.events, fired, t - ACT)) e.run(fx);
     render();
-    if (t < restsAt()) schedule();
+    schedule();
   }
 
   function halt() {
     if (frameId !== null) caf(frameId);
-    frameId = null; bits = []; fired.clear(); sound.stop();
+    frameId = null; bits = []; pausedAt = null; fired.clear(); sound.stop();
   }
 
   setSettings(settings);
   render();
   return {
     phase, setSettings,
+    paused: () => pausedAt !== null,
+    pause() {
+      if (dead || start === null || pausedAt !== null) return;
+      pausedAt = now(); if (frameId !== null) caf(frameId); frameId = null; sound.stop();
+    },
+    resume() {
+      if (pausedAt === null) return;
+      start += now() - pausedAt; pausedAt = null; previous = now(); schedule();
+    },
     play() {
       if (dead) return;
       halt(); revealed = false; start = previous = now();
@@ -103,13 +112,13 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
       summon?.events.forEach(e => fired.add(e));
       previous = now(); start = previous - (endsAt() + 0.7) * 1000;
       render();
-      if (summon) schedule();
+      schedule();
     },
     // nothing is redrawn while the card is scrolled out of sight
     setVisible(value) {
       visible = value;
       if (!value) { if (frameId !== null) caf(frameId); frameId = null; }
-      else if (start !== null && seconds() < restsAt() + 0.1) { previous = now(); schedule(); }
+      else { previous = now(); schedule(); }
     },
     destroy() { halt(); dead = true; },
   };

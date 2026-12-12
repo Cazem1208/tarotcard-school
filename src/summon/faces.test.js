@@ -1,5 +1,5 @@
 import { CARDS } from '../data/cards';
-import { getFace, faceUrl, originalUrl, EMBLEMS } from './faces';
+import { getFace, faceUrl, originalUrl } from './faces';
 import { summonFor } from './index';
 import { stubCanvas } from '../test/fakeCtx';
 
@@ -12,10 +12,15 @@ test('every card has a picture and its 1909 original', () => {
     expect(getFace(c.id)).toMatchObject({ width: 520, height: 780 });
     expect(faceUrl(c.id)).toMatch(/^data:image/);
   }
-  expect(Object.keys(EMBLEMS)).toHaveLength(19);
   expect(getFace(3)).toBe(getFace(3));
 });
-test('only the three built cards have a summon', () => {
-  expect(CARDS.filter(c => summonFor(c.id)).map(c => c.id)).toEqual([4, 16, 17]);
+test('every card has its own summon', () => {
+  expect(CARDS.every(c => summonFor(c.id))).toBe(true);
+  expect(new Set(CARDS.map(c => summonFor(c.id))).size).toBe(22);
   expect(summonFor(4)).toBe(summonFor(4));
+});
+test('only the last few summons are kept, so phones do not run out of memory', () => {
+  const first = summonFor(0);
+  for (const id of [1, 2, 3]) summonFor(id);
+  expect(summonFor(0)).not.toBe(first);
 });

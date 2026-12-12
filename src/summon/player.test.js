@@ -68,12 +68,30 @@ test('card without a summon still flips, finishes and then rests', () => {
   expect(pending.size).toBe(0);
 });
 
-test('the picture rests a while after the show, to spare a weak phone', () => {
-  p.play(); step(2300 + 2500 + 1000);
-  expect(pending.size).toBe(1); // still breathing
-  step(9000);
+test('the picture keeps moving after the show has finished', () => {
+  p.play(); step(60000);
+  expect(p.phase()).toBe('done');
+  expect(pending.size).toBe(1);
+});
+test('pause freezes the show and resume carries on from the same moment', () => {
+  p.play(); step(2500);
+  p.pause();
+  expect(p.paused()).toBe(true);
   expect(pending.size).toBe(0);
-  p.play(); expect(pending.size).toBe(1);
+  expect(sound.stop).toHaveBeenCalled();
+  time += 60000;
+  expect(p.phase()).toBe('act');
+  p.setVisible(false); p.setVisible(true);
+  expect(pending.size).toBe(0);
+  p.resume();
+  expect(pending.size).toBe(1);
+  expect(p.phase()).toBe('act');
+});
+test('play starts again from the card back, also while paused', () => {
+  p.play(); step(6000); p.pause(); p.play();
+  expect(p.paused()).toBe(false);
+  expect(p.phase()).toBe('flip');
+  expect(pending.size).toBe(1);
 });
 test('nothing is redrawn while the card is scrolled out of sight', () => {
   p.play(); step(100);

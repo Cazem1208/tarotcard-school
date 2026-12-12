@@ -6,12 +6,10 @@
   import { createPlayer } from '../src/summon/player';
   import { createSound } from '../src/summon/sound';
   import { CARDS } from '../src/data/cards';
-  import * as emperor from '../src/summon/cards/emperor';
-  import * as tower from '../src/summon/cards/tower';
-  import * as star from '../src/summon/cards/star';
+  import { summonFor } from '../src/summon/index';
   import { sheet, FACE_W, FACE_H } from '../src/summon/paper';
   const id = Number(location.hash.slice(1) || 4);
-  const summon = { 4: emperor, 16: tower, 17: star }[id].create();
+  const summon = summonFor(id);
   const face = sheet(FACE_W, FACE_H); summon.paintFace(face.getContext('2d'));
   const p = createPlayer(document.getElementById('c'), { card: CARDS[id], summon, face, settings: { mute: true, lessShake: false }, sound: createSound() });
   document.getElementById('c').onclick = () => p.play();
