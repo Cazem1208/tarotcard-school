@@ -6,6 +6,13 @@ const AHEAD = .5; // seconds of sound prepared in advance
 const LATE = .25; // anything older than this is dropped, so sounds never pile up
 export const LOUDNESS = .6; // leaves room for thunder and roars without distortion
 
+// Phones only let sound play from a context that a tap has unlocked, so every card shares one.
+let shared = null;
+function sharedContext(Audio) {
+  if (shared?.Audio !== Audio) shared = { Audio, ac: new Audio() };
+  return shared.ac;
+}
+
 export function createSound({ context } = {}) {
   let ac = null, out = null, kit = null, muted = false, score = null, cursor = 0;
 
@@ -13,7 +20,7 @@ export function createSound({ context } = {}) {
     if (!ac) {
       const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
       if (!context && !Audio) return false;
-      ac = context ?? new Audio();
+      ac = context ?? sharedContext(Audio);
     }
     if (!context) ac.resume();
     if (!out) {
@@ -48,6 +55,6 @@ export function createSound({ context } = {}) {
     resume() { ac?.resume?.(); },
     setMuted(value) { muted = value; if (out) out.gain.value = value ? 0 : LOUDNESS; },
     stop,
-    dispose() { stop(); if (!context) ac?.close?.(); ac = null; },
+    dispose() { stop(); ac = null; },
   };
 }

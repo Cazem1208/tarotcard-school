@@ -5,15 +5,18 @@ import { SCORES } from '../summon/audio/scores';
 import { summonFor } from '../summon/index';
 import { getFace } from '../summon/faces';
 
-export function SummonView({ card, settings, onSettings, style, onTap }) {
+export function SummonView({ card, settings, onSettings, style, onTap, autoPlay = false, onFinished }) {
   const canvas = useRef(null), player = useRef(null);
   const [show, setShow] = useState({ started: false, paused: false });
+  const finished = useRef(onFinished);
+  finished.current = onFinished;
 
   useEffect(() => {
     setShow({ started: false, paused: false });
     const sound = createSound();
     sound.load(SCORES[card.id]);
-    player.current = createPlayer(canvas.current, { card, summon: summonFor(card.id), face: getFace(card.id), settings, sound });
+    player.current = createPlayer(canvas.current, { card, summon: summonFor(card.id), face: getFace(card.id), settings, sound, onFinished: () => finished.current?.() });
+    if (autoPlay) { player.current.play(); sync(); }
     const watch = globalThis.IntersectionObserver
       && new IntersectionObserver(entries => player.current.setVisible(entries.at(-1).isIntersecting));
     watch?.observe(canvas.current);

@@ -36,3 +36,13 @@ test('the score is prepared once, a little ahead of the picture', () => {
   expect(heard).toHaveBeenCalledTimes(2);
   heard.mockRestore();
 });
+// phones only allow sound that a tap has unlocked, so every card has to use the same context
+test('all sounds share one audio context, which stays open', () => {
+  const made = vi.fn(), closed = vi.fn();
+  globalThis.AudioContext = function () { made(); return new Proxy({ currentTime: 0, sampleRate: 100, destination: {}, resume() {}, close: closed, createBuffer: (c, len) => ({ getChannelData: () => new Float32Array(len) }) }, { get: (t, k) => (k in t ? t[k] : () => fakeCtx()) }); };
+  const first = createSound(), second = createSound();
+  first.unlock(); first.dispose(); second.unlock();
+  expect(made).toHaveBeenCalledTimes(1);
+  expect(closed).not.toHaveBeenCalled();
+  delete globalThis.AudioContext;
+});

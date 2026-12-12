@@ -115,3 +115,23 @@ test('skipping starts the music at the finished picture', () => {
   expect(sound.rewind).toHaveBeenLastCalledWith(3.2);
   expect(sound.advance.mock.calls.at(-1)[0]).toBeGreaterThanOrEqual(3.2);
 });
+test('says when the show is over, once, after a short breath', () => {
+  const onFinished = vi.fn();
+  p = make({ onFinished, hold: 1 });
+  p.play(); step(4800 + 500); expect(onFinished).not.toHaveBeenCalled();
+  step(700); expect(onFinished).toHaveBeenCalledTimes(1);
+  step(3000); expect(onFinished).toHaveBeenCalledTimes(1);
+});
+test('a paused show is not over, and a replay counts again', () => {
+  const onFinished = vi.fn();
+  p = make({ onFinished, hold: 1 });
+  p.play(); step(1000); p.pause(); step(20000); expect(onFinished).not.toHaveBeenCalled();
+  p.resume(); step(6000); expect(onFinished).toHaveBeenCalledTimes(1);
+  p.play(); step(7000); expect(onFinished).toHaveBeenCalledTimes(2);
+});
+test('skipping to the end still moves on after the breath', () => {
+  const onFinished = vi.fn();
+  p = make({ onFinished, hold: 1 });
+  p.play(); p.skip(); step(1500);
+  expect(onFinished).toHaveBeenCalledTimes(1);
+});

@@ -4,6 +4,15 @@ import { Reading } from './Reading';
 import { stubCanvas } from '../test/fakeCtx';
 import { CARDS } from '../data/cards';
 
+// the summon itself is tested with the player; here a stand-in reports when its show is over
+vi.mock('../components/SummonView', () => ({
+  SummonView: ({ card, autoPlay, onFinished }) => (
+    <div data-testid="summon" data-autoplay={String(!!autoPlay)}>{`Summoning ${card.name}`}<button type="button" onClick={() => onFinished?.()}>Show over</button></div>
+  ),
+}));
+const summoning = () => screen.getByTestId('summon').textContent.replace('Show over', '');
+const names = () => screen.getAllByRole('button', { name: /^(Past|Present|Future): / }).map(b => b.getAttribute('aria-label').split(': ')[1]);
+
 beforeAll(stubCanvas);
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -28,6 +37,7 @@ test('topic, spread, shuffle, cut, draw, turn over, and the reading is told', ()
   wait();
   expect(screen.queryByText('Your reading')).toBeNull();
   tap('Turn all the cards'); wait();
+  tap('Show over'); wait(); tap('Show over'); wait();
   expect(screen.getByText('Your reading')).toBeTruthy();
   expect(screen.getAllByText(/^(Past|Present|Future): /, { selector: 'li' })).toHaveLength(3);
 });
@@ -36,7 +46,7 @@ test('turning one card shows what it says about the topic', () => {
   fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
   wait();
   tap('Turn over Your card'); wait();
-  expect(CARDS.some(c => screen.queryByText(c.love))).toBe(true);
+  expect(CARDS.some(c => screen.queryAllByText(c.love).length)).toBe(true);
 });
 test('you can start again', () => {
   upTo('Myself', 'One card');
@@ -64,4 +74,40 @@ test('looking up a card and coming back finds the reading still on the table', (
   render(<Reading {...props} />); wait(); // the last card finishes landing
   tap('Turn over Your card'); wait();
   expect(screen.getByText('Your reading')).toBeTruthy();
+});
+
+const deal = () => {
+  upTo('Love', 'Past, present, future');
+  for (let i = 0; i < 3; i++) fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
+  wait();
+};
+test('tapping a card summons it here, with the 1909 card and its whole meaning', () => {
+  deal();
+  tap('Turn over Present'); wait();
+  expect(screen.getByTestId('summon').dataset.autoplay).toBe('true');
+  expect(screen.getByAltText(/^1909 original of /)).toBeTruthy();
+  for (const part of ['Reversed', 'Symbols', 'Love', 'Work', 'Money']) expect(screen.getByText(part, { selector: 'summary' })).toBeTruthy();
+  expect(screen.queryByRole('link', { name: /Watch its summon/ })).toBeNull();
+});
+test('turning all goes left to right, each card waiting for the one before', () => {
+  deal();
+  tap('Turn all the cards'); wait();
+  expect(screen.getAllByRole('button', { name: /^Turn over/ })).toHaveLength(2); // only the first has turned
+  const first = summoning();
+  wait(); expect(summoning()).toBe(first); // it stays until its show is over
+  tap('Show over'); wait();
+  const second = summoning();
+  tap('Show over'); wait();
+  const third = summoning();
+  expect([first, second, third]).toEqual(names().map(n => `Summoning ${n}`));
+  tap('Show over'); wait();
+  expect(summoning()).toBe(third);
+});
+test('choosing a card yourself stops the automatic turning', () => {
+  deal();
+  tap('Turn all the cards'); wait();
+  tap('Turn over Future'); wait();
+  const chosen = summoning();
+  tap('Show over'); wait();
+  expect(summoning()).toBe(chosen);
 });

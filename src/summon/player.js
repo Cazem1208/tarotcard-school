@@ -15,10 +15,11 @@ export function dueEvents(events, fired, u) {
 }
 
 export function createPlayer(canvas, { card, summon, face, settings, sound,
+  onFinished, hold = 2.5, // called once the show has settled and had a moment to be enjoyed
   now = () => performance.now(), raf = f => requestAnimationFrame(f), caf = id => cancelAnimationFrame(id) }) {
   const g = canvas.getContext('2d');
   const label = `${card.numeral}  ${card.name}`;
-  let start = null, frameId = null, previous = 0, gentle = false, revealed = false, dead = false, visible = true, pausedAt = null, bits = [];
+  let start = null, frameId = null, previous = 0, gentle = false, revealed = false, dead = false, visible = true, pausedAt = null, bits = [], told = false;
   const fired = new Set();
 
   const seconds = () => ((pausedAt ?? now()) - start) / 1000;
@@ -83,6 +84,7 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     }
     render();
     schedule();
+    if (!told && t >= endsAt() + hold) { told = true; onFinished?.(); }
   }
 
   function halt() {
@@ -105,14 +107,14 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     },
     play() {
       if (dead) return;
-      halt(); revealed = false; start = previous = now();
+      halt(); revealed = false; told = false; start = previous = now();
       sound.rewind(0);
       sound.play('flip'); // made inside the tap, or phones block the audio
       schedule();
     },
     skip() {
       if (dead) return;
-      halt(); revealed = true;
+      halt(); revealed = true; told = false;
       summon?.events.forEach(e => fired.add(e));
       previous = now(); start = previous - (endsAt() + 0.7) * 1000;
       sound.unlock();

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { CARDS } from '../data/cards';
-import { signOf } from '../data/astro';
 import { TOPICS, spreadsFor, shuffle, cut, meaning, answer, story } from '../logic/reading';
 import { createSound } from '../summon/sound';
 import { part } from '../summon/audio/score';
 import { Face } from '../components/Face';
 import { Back } from '../components/Back';
+import { CardPage } from './CardPage';
 
 // a slow, quiet tune for the table
 const MUSIC = {
@@ -28,6 +28,8 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
   const [looking, setLooking] = useState(kept.looking ?? null);
   const [mixing, setMixing] = useState(0); // counts shuffles, so each one animates
   const [busy, setBusy] = useState(false);
+  const [auto, setAuto] = useState(false); // turning the cards one after another
+  const stage = useRef(null), told = useRef(null);
 
   const muted = save.settings.mute;
   const sound = useRef(null), timers = useRef(new Set()), clock = useRef(null);
@@ -39,7 +41,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
     const waiting = timers.current;
     return () => { waiting.forEach(clearTimeout); clearInterval(clock.current); clock.current = null; sound.current.dispose(); };
   }, []);
-  useEffect(() => { sound.current.setMuted(muted); }, [muted]);
+  
   // the music can only begin after a tap
   const music = () => {
     if (clock.current) return;
@@ -52,6 +54,10 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
   const needed = chosen.positions.length;
   const drawn = taken.map(i => deck[i]);
   const done = step === 'read' && turned.length === needed;
+  const open = step === 'read' && looking !== null;
+  // the table's tune hushes while a card is showing, so only the card is heard
+  useEffect(() => { sound.current.setMuted(muted || open); }, [muted, open]);
+  useEffect(() => { if (open) stage.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); }, [looking, open]);
   useEffect(() => { memory.reading = { step, topic, question, spreadKey, reversals, deck, taken, turned, looking }; });
   // the last card may have been drawn just as the screen was left
   useEffect(() => { if (step === 'draw' && taken.length === needed) later(700, () => setStep('read')); }, [step, taken.length, needed]);
@@ -70,26 +76,32 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
     const next = [...taken, i];
     setTaken(next);
   }
-  function turn(i) {
-    if (!turned.includes(i)) { hear('flip'); hear('reveal'); setTurned(t => (t.includes(i) ? t : [...t, i])); }
+  // Turning a card summons it. Only one is ever on the stage, so the one before falls silent.
+  function show(i) {
+    if (!turned.includes(i)) { hear('flip'); setTurned(t => (t.includes(i) ? t : [...t, i])); }
     setLooking(i);
   }
-  function turnAll() {
-    hear('flip');
-    chosen.positions.forEach((_, i) => later(i * 260, () => { hear('chime', [392 + i * 49, 588 + i * 49]); setTurned(t => (t.includes(i) ? t : [...t, i])); }));
-    setLooking(0);
+  const turn = i => { setAuto(false); show(i); };
+  const turnAll = () => { setAuto(true); show(0); };
+  function finished() {
+    if (!auto) return;
+    if (looking < needed - 1) show(looking + 1);
+    else setAuto(false);
   }
   function again() {
     hear('flip');
     timers.current.forEach(clearTimeout); timers.current.clear(); // nothing from the old reading may still arrive
-    setStep('topic'); setTopic(null); setDeck([]); setTaken([]); setTurned([]); setLooking(null); setBusy(false);
+    setStep('topic'); setTopic(null); setDeck([]); setTaken([]); setTurned([]); setLooking(null); setBusy(false); setAuto(false);
   }
 
-  const shown = looking !== null && turned.includes(looking) ? drawn[looking] : null;
-  const card = shown && CARDS[shown.id], says = shown && meaning(shown, topic.key);
+  const shown = open && turned.includes(looking) ? drawn[looking] : null;
+  const says = shown && meaning(shown, topic.key);
+  const place = shown && chosen.positions[looking];
+  // room beside the row of drawn cards, which takes two columns for the Celtic Cross
+  const room = { side: needed > 3 ? 190 : 140, top: 124 };
 
   return (
-    <main className={`reading step-${step}`}>
+    <main className={`reading step-${step}${open ? ' open' : ''}`}>
       <header>
         <h1>Ask the Stars</h1>
         <div className="tools">
@@ -152,22 +164,32 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
 
       {(step === 'draw' || step === 'read') && (
         <div className="board">
-          <ol className={`spot ${chosen.key}`}>
-            {chosen.positions.map((p, i) => (
-              <li key={p.title} className={`p${i}`}>
-                {i >= taken.length ? <span className="empty">{i + 1}</span> : (
-                  <button type="button" className={`draw-in${turned.includes(i) ? ' up' : ''}`} aria-label={turned.includes(i) ? `${p.title}: ${CARDS[drawn[i].id].name}` : `Turn over ${p.title}`}
-                    aria-pressed={looking === i} disabled={step !== 'read'} onClick={() => turn(i)}>
-                    <span className="flip">
-                      <span className="under"><Back /></span>
-                      <span className="over">{turned.includes(i) && <Face id={drawn[i].id} className={drawn[i].reversed ? 'turned' : undefined} />}</span>
-                    </span>
-                  </button>
-                )}
-                <span className="where">{p.title}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="rail">
+            <ol className={`spot ${chosen.key}`}>
+              {chosen.positions.map((p, i) => (
+                <li key={p.title} className={`p${i}`}>
+                  {i >= taken.length ? <span className="empty">{i + 1}</span> : (
+                    <button type="button" className={`draw-in${turned.includes(i) ? ' up' : ''}`} aria-label={turned.includes(i) ? `${p.title}: ${CARDS[drawn[i].id].name}` : `Turn over ${p.title}`}
+                      aria-pressed={looking === i} disabled={step !== 'read'} onClick={() => turn(i)}>
+                      <span className="flip">
+                        <span className="under"><Back /></span>
+                        <span className="over">{turned.includes(i) && <Face id={drawn[i].id} className={drawn[i].reversed ? 'turned' : undefined} />}</span>
+                      </span>
+                    </button>
+                  )}
+                  <span className="where">{p.title}</span>
+                </li>
+              ))}
+            </ol>
+            {open && (
+              <div className="run">
+                {auto
+                  ? <><p role="status">{`Card ${looking + 1} of ${needed}`}</p><button type="button" onClick={() => setAuto(false)}>Stop here</button></>
+                  : <button type="button" onClick={turnAll}>{done ? 'Play all again' : 'Turn all the cards'}</button>}
+                {done && <button type="button" onClick={() => told.current?.scrollIntoView?.({ behavior: 'smooth' })}>Whole reading</button>}
+              </div>
+            )}
+          </div>
 
           {step === 'draw' && (
             <section className="pick">
@@ -180,34 +202,42 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
             </section>
           )}
 
-          {step === 'read' && (
+          {step === 'read' && !open && (
             <aside className="book pages">
-              {!done && <button type="button" className="primary" onClick={turnAll}>Turn all the cards</button>}
-              {!shown && <p>Tap a card to turn it over. Take them one at a time, left to right.</p>}
-              {shown && (
-                <article>
-                  <p className="asks">{`${chosen.positions[looking].title}: ${chosen.positions[looking].asks.toLowerCase()}`}</p>
-                  <h2>{card.name}{shown.reversed ? ', reversed' : ''}</h2>
-                  <p className="sign">{`${signOf(shown.id).kind === 'sign' ? 'Sign' : signOf(shown.id).kind === 'planet' ? 'Planet' : 'Element'}: ${signOf(shown.id).name}`}</p>
-                  {chosen.key === 'yesno' && <p className="verdict">{answer(shown)}</p>}
-                  <p className="keywords">{says.keywords.join(', ')}</p>
-                  <p className="short">{says.short}</p>
-                  <p>{says.text}</p>
-                  <a href={`#/card/${shown.id}`}>Watch its summon</a>
-                </article>
-              )}
-              {done && (
-                <div className="told">
-                  <h2>Your reading</h2>
-                  {question && <p className="asks">{question}</p>}
-                  <ul>{story(chosen, drawn).map(line => <li key={line}>{line}</li>)}</ul>
-                  <p>Look at the cards together. What do they have in common, and which one surprised you?</p>
-                  <p className="note">A reading is a way to think a question through. It does not decide what happens next.</p>
-                </div>
-              )}
+              <button type="button" className="primary" onClick={turnAll}>Turn all the cards</button>
+              <p>Tap a card to turn it over and summon it. Take them one at a time, left to right.</p>
             </aside>
           )}
+
+          {shown && (
+            <div className="stage" ref={stage}>
+              <CardPage key={looking} id={shown.id} save={save} onSave={onSave} reading={{
+                room, turned: shown.reversed, onFinished: finished,
+                above: <p className="asks">{`${place.title}: ${place.asks.toLowerCase()}`}</p>,
+                says: (
+                  <div className="for-you">
+                    {shown.reversed && <p className="upside">This card landed upside down (reversed).</p>}
+                    {chosen.key === 'yesno' && <p className="verdict">{answer(shown)}</p>}
+                    <h3>In your reading</h3>
+                    {shown.reversed && <p className="keywords">{says.keywords.join(', ')}</p>}
+                    <p className="short">{says.short}</p>
+                    <p>{says.text}</p>
+                  </div>
+                ),
+              }} />
+            </div>
+          )}
         </div>
+      )}
+
+      {done && (
+        <section className="told book" ref={told}>
+          <h2>Your reading</h2>
+          {question && <p className="asks">{question}</p>}
+          <ul>{story(chosen, drawn).map(line => <li key={line}>{line}</li>)}</ul>
+          <p>Look at the cards together. What do they have in common, and which one surprised you?</p>
+          <p className="note">A reading is a way to think a question through. It does not decide what happens next.</p>
+        </section>
       )}
     </main>
   );

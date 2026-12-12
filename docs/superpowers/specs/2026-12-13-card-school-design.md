@@ -118,3 +118,7 @@ Asked for by the player: the night-sky look (mock C) as the theme, the table hom
 - Home: fan of cards over an astrology wheel; deck, spread and book open the library, Ask the Stars and lessons.
 - Card page: book description with the card's star sign, planet or element; the Fool to World road below.
 - Ask the Stars: topic, question, spread (one, past/present/future, situation/obstacle/advice, you/them/between, yes or no, Celtic Cross), shuffle, cut in three, draw, turn over, summary. 22 Major Arcana only. Reversed cards optional.
+
+## Change: summon inside the reading
+
+A turned card summons on the reading page itself, using the card page (1909 original, summon with its controls and sound, full meaning), with what it says for the chosen topic on top. "Turn all the cards" goes left to right and waits for each summon to finish; only one card is ever playing. The drawn cards sit in a rail beside it. The table's music hushes while a card is showing.

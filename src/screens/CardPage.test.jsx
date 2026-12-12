@@ -80,3 +80,11 @@ test('has the show buttons and links to the neighbours', () => {
   expect(screen.getByRole('link', { name: /The Magician/ }).getAttribute('href')).toBe('#/card/1');
   expect(screen.queryByRole('link', { name: /The World/ })).toBeNull();
 });
+// the browser can report one last resize after the page has already gone
+test('a late resize report after leaving is ignored', () => {
+  let report;
+  globalThis.ResizeObserver = class { constructor(f) { report = f; } observe() {} disconnect() {} };
+  render(<CardPage id={0} save={{ passed: [], settings: { mute: true, lessShake: true } }} onSave={() => {}} />).unmount();
+  delete globalThis.ResizeObserver;
+  expect(() => report()).not.toThrow();
+});

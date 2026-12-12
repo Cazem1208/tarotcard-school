@@ -146,7 +146,7 @@ select, input[type="text"] { font: inherit; border-radius: 10px; border: 2px sol
 .card-page:not(.wide) .reference { width: 170px; align-self: center; padding-top: 12px; transition: width .4s ease; }
 .card-page:not(.wide)[data-focus="original"] .reference { width: 100%; }
 
-.book h1 { font: 600 3.3rem/1 var(--gothic); margin: 0 0 4px; }
+.book .card-name { font: 600 3.3rem/1 var(--gothic); margin: 0 0 4px; }
 .numeral { font: 400 .6em var(--title); margin-right: 6px; }
 .nth { font-style: italic; margin: 0; }
 .sign { margin: 4px 0 12px; font-weight: 700; color: var(--wine); }
@@ -281,11 +281,36 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 .pages .primary { border-color: var(--wine); background: var(--wine); color: var(--moon); margin-bottom: 8px; }
 .asks { font-style: italic; margin: 6px 0 0; }
 .verdict { font: 600 3rem/1 var(--gothic); margin: 4px 0; color: var(--wine); }
-.told { border-top: 3px double #9c7b4a; margin-top: 16px; }
+.told { max-width: 760px; margin: 22px auto 0; scroll-margin-top: 10px; }
+/* a card summoned inside a reading: the drawn cards move to a rail, and the card page takes the stage */
+.reading.open { max-width: 1680px; padding-bottom: 24px; }
+.reading.open header h1 { font-size: 1.5rem; }
+.reading.open .board { display: flex; align-items: flex-start; justify-content: center; gap: 8px; min-height: 0; margin-top: 8px; }
+.open .rail { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100px; }
+.reading.open .spot.spot { display: flex; flex-direction: column; gap: 10px; margin: 0; --w: clamp(56px, 11vh, 92px); }
+.reading.open .spot.spot.celtic { display: grid; grid-template-columns: repeat(2, var(--w)); grid-template-rows: none; gap: 6px 12px; --w: clamp(42px, 7.4vh, 62px); }
+.open .spot.spot.celtic li { grid-area: auto; rotate: none; scale: 1; translate: none; }
+.open .spot.spot.celtic .where { display: none; }
+.open .rail:has(.celtic) { width: 148px; }
+.open .where { font-size: .8rem; margin-top: 5px; }
+.run { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+.run p { margin: 0; font-family: var(--title); color: var(--moon); }
+.run button { padding: 6px 10px; font-size: .8rem; line-height: 1.2; }
+.stage { min-width: 0; }
+.stage .card-page { margin: 0; }
+.for-you { border-block: 3px double #9c7b4a; padding: 2px 0 6px; margin: 12px 0; }
+.for-you h3, .stage h3 { font: 1.15rem var(--title); color: var(--wine); margin: 10px 0 4px; }
+.upside { font-weight: 700; margin: 8px 0 0; }
+.panel.reference.reversed img { rotate: 180deg; }
 .told ul { padding-left: 18px; }
 
 @media (max-width: 899px) {
   .step-read .board { display: block; }
+  .reading.open .board { display: block; }
+  .open .rail, .open .rail:has(.celtic) { width: auto; }
+  .reading.open .spot.spot { flex-direction: row; justify-content: center; --w: 22vw; }
+  .reading.open .spot.spot.celtic { grid-template-columns: repeat(5, var(--w)); justify-content: center; --w: 15vw; }
+  .run { flex-direction: row; justify-content: center; margin: 10px 0 16px; }
   .ask { grid-template-columns: 1fr; max-width: 640px; }
   .pages { max-height: none; margin-top: 18px; }
   .candle, .sky .moon { display: none; }
@@ -304,7 +329,7 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
   .library ul { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
   .library li a { padding: 4px; font-size: .72rem; border-radius: 7px; }
   .book { padding: 18px 26px 18px 30px; }
-  .book h1 { font-size: 2.5rem; }
+  .book .card-name { font-size: 2.5rem; }
   .road span { font-size: .75rem; } .road li { width: 6px; height: 6px; }
   .lessons li { padding-left: 34px; } .lessons ol::before { left: 12px; } .lessons li::before, .lessons li.locked::before { left: 0; }
   .lessons .thumbs { display: none; } .lessons li.locked { padding-left: 52px; }
