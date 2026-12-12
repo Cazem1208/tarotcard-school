@@ -23,7 +23,7 @@ export function create() {
     for (let i = 0; i < cuts.length - 1; i++) {
       const w = cuts[i + 1] - cuts[i]; if (w < 6) continue;
       const id = bricks.length, shade = ['#b9a68f', '#a8947f', '#c4b29a', '#9e8c7c'][(rnd(id) * 4) | 0];
-      const img = makePiece((c, { poly, disc, line, mirror }) => { poly([[100, 100], [100 + w - 3, 101], [100 + w - 4, 100 + BRICK_H - 3], [101, 100 + BRICK_H - 4]], shade); }, 5);
+      const img = makePiece((c, { poly, disc, line, mirror }) => { poly([[100, 100], [100 + w - 3, 101], [100 + w - 4, 100 + BRICK_H - 3], [101, 100 + BRICK_H - 4]], shade); }, 5, Math.ceil(w) + 120, BRICK_H + 120);
       bricks.push({ img, w, row, x: 300 + cuts[i], y: BASE - (row + 1) * BRICK_H, id });
     }
   }

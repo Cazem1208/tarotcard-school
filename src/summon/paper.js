@@ -35,11 +35,11 @@ export function shapes(c) {
 }
 
 // draw(ctx, shapes) paints a flat shape; the result gets paper grain and a soft shadow.
-export function makePiece(draw, depth = 8) {
-  const flat = sheet(), c = flat.getContext('2d');
+export function makePiece(draw, depth = 8, w = W, h = H) {
+  const flat = sheet(w, h), c = flat.getContext('2d');
   draw(c, shapes(c));
-  c.globalCompositeOperation = 'source-atop'; c.fillStyle = c.createPattern(paperGrain(), 'repeat'); c.fillRect(0, 0, W, H);
-  const out = sheet(), o = out.getContext('2d');
+  c.globalCompositeOperation = 'source-atop'; c.fillStyle = c.createPattern(paperGrain(), 'repeat'); c.fillRect(0, 0, w, h);
+  const out = sheet(w, h), o = out.getContext('2d');
   o.shadowColor = 'rgba(20,5,15,.5)'; o.shadowBlur = depth; o.shadowOffsetX = depth * 0.5; o.shadowOffsetY = depth * 0.7;
   o.drawImage(flat, 0, 0);
   return out;
