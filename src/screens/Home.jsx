@@ -1,10 +1,10 @@
-import { faceUrl } from '../summon/faces';
+import { Face } from '../components/Face';
 
 export function Home() {
   return (
     <main className="home">
       <div className="fan" aria-hidden="true">
-        {[4, 17, 16].map(id => <img key={id} src={faceUrl(id)} alt="" />)}
+        {[4, 17, 16].map(id => <Face key={id} id={id} />)}
       </div>
       <h1>Card School</h1>
       <p>Learn the 22 Major Arcana, one story at a time.</p>

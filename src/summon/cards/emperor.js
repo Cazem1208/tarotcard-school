@@ -96,7 +96,7 @@ export function create() {
   function emperorFigure(t) {
     const rise = ease(t / 0.7), size = 1.0;
     g.save(); if (rise < 1) { g.beginPath(); g.rect(-40, -40, 680, 860); g.clip(); }
-    g.translate(300, 190 - 170 * size + 640 * (1 - rise) + Math.sin(t * 2.2) * 4); g.scale(size, size); g.translate(-300, 0);
+    g.translate(300, Math.round(190 - 170 * size + 640 * (1 - rise) + Math.sin(t * 2.2) * 4)); g.scale(size, size); g.translate(-300, 0);
     const wind = Math.sin(t * 4);
     put(g, throne); put(g, cape, { sx: 1.04 + wind * 0.035, a: wind * 0.012, py: 390 }); put(g, body); put(g, head);
     put(g, crown, { y: -Math.sin(Math.PI * clamp((t - 0.45) / 0.45)) * 30 });

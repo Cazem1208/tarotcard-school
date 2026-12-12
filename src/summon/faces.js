@@ -23,4 +23,5 @@ export function getFace(id) {
   return (faces[id] = face);
 }
 
+export const hasFace = id => !!urls[id];
 export const faceUrl = id => (urls[id] ??= getFace(id).toDataURL('image/jpeg', 0.86));

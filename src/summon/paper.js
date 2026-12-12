@@ -46,7 +46,8 @@ export function makePiece(draw, depth = 8, w = W, h = H) {
 }
 
 export function put(g, img, { x = 0, y = 0, sx = 1, sy = 1, a = 0, px = 300, py = 600, alpha = 1 } = {}) {
-  g.save(); g.globalAlpha *= alpha; g.translate(px + x, py + y); g.rotate(a); g.scale(sx, sy); g.drawImage(img, -px, -py); g.restore();
+  const still = a === 0 && sx === 1 && sy === 1;
+  g.save(); g.globalAlpha *= alpha; g.translate(still ? Math.round(px + x) : px + x, still ? Math.round(py + y) : py + y); g.rotate(a); g.scale(sx, sy); g.drawImage(img, -px, -py); g.restore();
 }
 
 export function dusk(g, inner, outer) {

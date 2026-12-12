@@ -44,10 +44,10 @@ export function create() {
     if (moving > 0) star8(300, 292, 108, back(moving / 0.8), (1 - ease(moving / 1.2)) * -1.6 + Math.sin(u * 0.6) * 0.04);
     g.drawImage(hills, 0, 0); g.drawImage(tree, 0, 0); g.drawImage(meadow, 0, 0); g.drawImage(pool, 0, 0);
     // she settles gently into place; nothing here bursts
-    const here = smooth((u - KNEEL) / 1.0), breathe = Math.sin(u * 1.6) * 2 * here;
+    const here = smooth((u - KNEEL) / 1.0), breathe = Math.round(Math.sin(u * 1.6) * 2 * here);
     if (here > 0) {
-      g.save(); g.globalAlpha = here; g.translate(0, 40 * (1 - here));
-      g.drawImage(hairBack, 0, breathe); g.drawImage(legs, 0, 0); put(g, armBack, { px: 254, py: 558, y: breathe }); g.drawImage(torso, 0, breathe); g.drawImage(starHead, 0, breathe * 1.4); put(g, armFront, { px: 298, py: 558, y: breathe });
+      g.save(); g.globalAlpha = here; g.translate(0, Math.round(40 * (1 - here)));
+      g.drawImage(hairBack, 0, breathe); g.drawImage(legs, 0, 0); put(g, armBack, { px: 254, py: 558, y: breathe }); g.drawImage(torso, 0, breathe); g.drawImage(starHead, 0, Math.round(breathe * 1.4)); put(g, armFront, { px: 298, py: 558, y: breathe });
       g.restore();
     }
     const k = (u - POUR) / 0.8;

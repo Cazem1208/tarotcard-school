@@ -1,0 +1,53 @@
+"""Layout and speed checks in Chromium. Needs `npm run dev` on port 5173."""
+import pathlib
+from playwright.sync_api import sync_playwright
+
+root = pathlib.Path(__file__).resolve().parent.parent
+out = root / 'shots'; out.mkdir(exist_ok=True)
+URL = 'http://localhost:5173/'
+SIZES = [(1366, 768), (360, 780), (360, 640)]
+problems = []
+
+def box(pg, sel):
+    return pg.locator(sel).first.bounding_box()
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for w, h in SIZES:
+        pg = b.new_page(viewport={'width': w, 'height': h})
+        pg.on('pageerror', lambda e: problems.append(f'page error: {e}'))
+        pg.on('console', lambda m: m.type == 'error' and problems.append(f'console: {m.text}'))
+        for name, path in [('home', ''), ('library', '#/library'), ('card', '#/card/16'), ('lessons', '#/lessons'), ('learn', '#/lesson/0'), ('quiz', '#/lesson/0')]:
+            pg.goto('about:blank'); pg.goto(URL + path); pg.wait_for_timeout(900)
+            if name == 'quiz':
+                pg.get_by_role('button', name='Start quiz').click(); pg.wait_for_timeout(200)
+                low = max(x.bounding_box()['y'] + x.bounding_box()['height'] for x in pg.get_by_test_id('option').all())
+                if low > h: problems.append(f'{w}x{h} quiz: answers end at {low:.0f}')
+            if name == 'card':
+                for sel in ['.summon canvas', '.controls button >> nth=0', '.controls button >> nth=3', '.original img']:
+                    r = box(pg, sel)
+                    if r['y'] + r['height'] > h + 0.5 or r['x'] + r['width'] > w + 0.5:
+                        problems.append(f'{w}x{h} card: {sel} off screen {r}')
+                pg.get_by_role('button', name='Play').click(); pg.wait_for_timeout(9000)
+            wide = pg.evaluate('document.documentElement.scrollWidth')
+            if wide > w: problems.append(f'{w}x{h} {name}: sideways scroll ({wide})')
+            pg.screenshot(path=str(out / f'{name}-{w}x{h}.png'))
+        pg.close()
+
+    # speed with a CPU four times slower
+    pg = b.new_page(viewport={'width': 360, 'height': 780})
+    cdp = pg.context.new_cdp_session(pg); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
+    for card in (4, 16, 17, 0):
+        pg.goto('about:blank'); pg.goto(URL + f'#/card/{card}')
+        t = pg.evaluate("""() => new Promise(done => { const look = () => document.querySelector('canvas') ? done(performance.now()) : setTimeout(look, 20); look(); })""")
+        pg.get_by_role('button', name='Play').click()
+        frames = pg.evaluate("""() => new Promise(done => { const gaps = []; let last = performance.now(); const start = last;
+          const f = now => { gaps.push(now - last); last = now; now - start < 9000 ? requestAnimationFrame(f) : done(gaps) }; requestAnimationFrame(f) })""")
+        frames = sorted(frames[1:])
+        print(f'card {card}: ready {t/1000:.1f}s, frame avg {sum(frames)/len(frames):.0f}ms, 95th {frames[int(len(frames)*.95)]:.0f}ms')
+    pg.goto('about:blank'); pg.goto(URL + '#/library')
+    t = pg.evaluate("""() => new Promise(done => { const look = () => document.querySelectorAll('.library img').length === 22 ? done(performance.now()) : setTimeout(look, 20); look(); })""")
+    done = pg.evaluate("""() => new Promise(done => { const look = () => [...document.querySelectorAll('.library img')].every(i => i.src) ? done(performance.now()) : setTimeout(look, 50); look(); })""")
+    print(f'library names shown {t/1000:.1f}s, all pictures {done/1000:.1f}s')
+    b.close()
+print('problems:', *problems, sep='\n  ')

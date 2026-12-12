@@ -1,5 +1,5 @@
 import { CARDS } from '../data/cards';
-import { faceUrl } from '../summon/faces';
+import { Face } from '../components/Face';
 
 export function Library() {
   return (
@@ -9,7 +9,7 @@ export function Library() {
         {CARDS.map(c => (
           <li key={c.id}>
             <a href={`#/card/${c.id}`}>
-              <img src={faceUrl(c.id)} alt="" />
+              <Face id={c.id} />
               <span>{`${c.numeral} ${c.name}`}</span>
             </a>
           </li>
