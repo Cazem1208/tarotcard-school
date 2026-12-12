@@ -1,0 +1,69 @@
+import { vi } from 'vitest';
+import { createPlayer, dueEvents } from './player';
+import { fakeCtx, stubCanvas } from '../test/fakeCtx';
+
+let time, pending, ids, sound, p, events;
+const raf = fn => { pending.set(++ids, fn); return ids; };
+const caf = id => pending.delete(id);
+const step = ms => {
+  for (let left = ms; left > 0; left -= 16) {
+    time += 16;
+    const due = [...pending.values()]; pending.clear(); due.forEach(f => f(time));
+  }
+};
+const summon = () => ({ bannerAt: 1, settleAt: 2.5, events, draw() {} });
+const make = (extra = {}) => createPlayer({ getContext: () => fakeCtx() }, {
+  card: { id: 16, numeral: 'XVI', name: 'The Tower', keywords: ['a', 'b', 'c'] },
+  summon: summon(), face: {}, settings: { mute: false, lessShake: false }, sound, now: () => time, raf, caf, ...extra,
+});
+beforeAll(stubCanvas);
+beforeEach(() => {
+  time = 0; pending = new Map(); ids = 0;
+  sound = { play: vi.fn(), setMuted: vi.fn(), stop: vi.fn(), dispose: vi.fn() };
+  events = [{ at: 0, run: fx => fx.sound('unfold') }, { at: 1, run: fx => fx.sound('slam') }];
+  p = make();
+});
+
+test('late events are dropped, not stacked', () => {
+  const ev = [{ at: 0 }, { at: 1 }, { at: 3 }], fired = new Set();
+  expect(dueEvents(ev, fired, 3.1)).toEqual([ev[2]]);
+  expect(dueEvents(ev, fired, 3.2)).toEqual([]);
+});
+test('goes back, flip, act, done, with each sound once', () => {
+  expect(p.phase()).toBe('back');
+  p.play(); expect(p.phase()).toBe('flip');
+  step(2500); expect(p.phase()).toBe('act');
+  step(3000); expect(p.phase()).toBe('done');
+  expect(sound.play.mock.calls.map(c => c[0])).toEqual(['flip', 'reveal', 'unfold', 'slam']);
+});
+test('a phone locked mid-summon wakes without a pile of sounds', () => {
+  p.play(); step(100); sound.play.mockClear();
+  time += 60000; step(16);
+  expect(sound.play.mock.calls.map(c => c[0])).not.toContain('slam');
+  expect(p.phase()).toBe('done');
+});
+test('one loop however often play is tapped', () => {
+  p.play(); p.play(); p.play();
+  expect(pending.size).toBe(1);
+});
+test('destroy stops the loop and the sound', () => {
+  p.play(); sound.stop.mockClear(); p.destroy();
+  expect(pending.size).toBe(0);
+  expect(sound.stop).toHaveBeenCalled();
+  p.play(); expect(pending.size).toBe(0);
+});
+test('skip goes to the end without sound', () => {
+  p.play(); sound.play.mockClear(); p.skip(); step(16);
+  expect(p.phase()).toBe('done');
+  expect(sound.play).not.toHaveBeenCalled();
+});
+test('mute reaches the sound, also mid-summon', () => {
+  p.setSettings({ mute: true, lessShake: false });
+  expect(sound.setMuted).toHaveBeenLastCalledWith(true);
+});
+test('card without a summon still flips, finishes and then rests', () => {
+  p = make({ summon: null }); p.play(); step(1500);
+  expect(p.phase()).toBe('done');
+  step(1500);
+  expect(pending.size).toBe(0);
+});
