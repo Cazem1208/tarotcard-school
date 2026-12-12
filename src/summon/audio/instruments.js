@@ -117,6 +117,8 @@ export const SFX = {
   flip(k, t) { k.air(t, .3, .45, { from: 700, to: 3500 }); k.ping(t, 180, .35, .3, { to: 90 }); },
   reveal(k, t) { [392, 494, 587, 784].forEach((f, i) => k.ping(t + i * .11, f, 1.3, .09)); },
   unfold(k, t) { [0, .16, .32, .5].forEach((d, i) => k.air(t + d, .25, .4, { from: 500 + i * 300, to: 2500 + i * 600 })); k.ping(t, 55, 1.3, .14, { type: 'sawtooth', to: 110 }); },
+  // a riffle: many cards slapping down, then the deck squared up
+  shuffle(k, t) { for (let i = 0; i < 26; i++) k.air(t + i * .032 + rand(0, .01), .03, .16 + rand(0, .1), { from: rand(1600, 3800), q: 1.2, room: .08 }); [0, .14].forEach(d => k.air(t + .95 + d, .08, .3, { type: 'lowpass', from: 900, to: 200 })); },
   whoosh(k, t) { k.air(t, .55, .35, { from: 300, to: 3200, q: 1.2, attack: .25 }); },
   sparkle(k, t) { many(9, i => k.ping(t + i * .06, rand(1800, 4200), .5, .05, { room: .7 })); },
   chime(k, t, notes) { notes.forEach((f, i) => k.ping(t + i * .09, f, 1.8, .1, { room: .5 })); },

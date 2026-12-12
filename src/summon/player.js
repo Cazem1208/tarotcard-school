@@ -58,7 +58,7 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     if (!summon || t < ACT) {
       dusk(g, '#2b2455', '#0d0a1c');
       drawCard(g, 300, 450, 320, 510, t < 0 ? 0 : clamp(t / FLIP), face, label);
-      if (t < 0) { g.font = 'bold 26px Georgia, serif'; g.textAlign = 'center'; g.fillStyle = '#f7e7b5'; g.fillText('Tap the card', 300, 830); }
+      if (t < 0) { g.font = '28px Marcellus, Georgia, serif'; g.textAlign = 'center'; g.fillStyle = '#f7e7b5'; g.fillText('Tap the card', 300, 830); }
       else if (!summon && t > FLIP + PLAIN_BANNER) banner(g, t - FLIP - PLAIN_BANNER, card.name, card.keywords);
     } else {
       const u = t - ACT;

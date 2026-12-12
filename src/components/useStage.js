@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 const measure = () => ({
   wide: window.innerWidth >= 900,
   width: Math.min(window.innerWidth - 40, 1640),
-  height: Math.max(window.innerHeight - 76, 420),
+  height: Math.max(window.innerHeight - 116, 420), // room for the bar above and the road below
 });
 
 export function useStage() {

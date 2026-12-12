@@ -69,7 +69,7 @@ export function banner(g, age, name, keywords) {
 export function drawCard(g, x, y, w, h, flip, face, label) {
   g.save(); g.translate(x, y); g.scale(Math.max(Math.abs(Math.cos(Math.PI * flip)), 0.02), 1 + Math.sin(Math.PI * flip) * 0.08);
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 30; g.shadowOffsetY = 14;
-  g.fillStyle = flip > 0.5 ? '#f3e6c6' : '#3a1c44'; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = 'transparent';
+  g.fillStyle = flip > 0.5 ? '#f3e6c6' : '#4d1a2c'; g.fillRect(-w / 2, -h / 2, w, h); g.shadowColor = 'transparent';
   g.strokeStyle = '#d9ad55'; g.lineWidth = 8; g.strokeRect(-w / 2, -h / 2, w, h);
   g.textAlign = 'center'; g.font = 'bold 24px Georgia, serif';
   if (flip > 0.5 && h < 90) { g.fillStyle = '#3a2112'; g.fillText(label, 0, 8, w - 20); }
@@ -80,7 +80,11 @@ export function drawCard(g, x, y, w, h, flip, face, label) {
     g.fillStyle = '#3a2112'; g.fillText(label, 0, h / 2 - 22, w - 20);
   } else {
     g.lineWidth = 3;
-    for (let r = 30; r < 130; r += 30) { g.beginPath(); g.moveTo(0, -r * 1.4); g.lineTo(r, 0); g.lineTo(0, r * 1.4); g.lineTo(-r, 0); g.closePath(); g.stroke(); }
+    // the same back as the deck on the table
+    g.strokeRect(-w / 2 + 20, -h / 2 + 20, w - 40, h - 40);
+    g.beginPath(); g.moveTo(0, -h * .25); g.lineTo(w * .27, 0); g.lineTo(0, h * .25); g.lineTo(-w * .27, 0); g.closePath(); g.stroke();
+    g.beginPath(); g.arc(0, 0, w * .14, 0, 6.283); g.stroke();
+    g.fillStyle = '#d9ad55'; g.beginPath(); g.arc(0, 0, w * .04, 0, 6.283); g.fill();
   }
   g.restore();
 }

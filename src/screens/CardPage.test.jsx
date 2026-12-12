@@ -23,7 +23,7 @@ test('the 1909 original is beside the card and expands on tap', () => {
   show();
   const img = screen.getByRole('img', { name: '1909 original of The Tower' });
   expect(img.getAttribute('src')).toBe(originalUrl(16));
-  expect(screen.getByText('1909 original, by Pamela Colman Smith')).toBeTruthy();
+  expect(screen.getByText(/drawn by Pamela Colman Smith/)).toBeTruthy();
   const button = img.closest('button');
   fireEvent.click(button);
   expect(page().dataset.focus).toBe('original');

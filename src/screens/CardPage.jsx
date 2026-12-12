@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CARDS } from '../data/cards';
+import { signOf } from '../data/astro';
 import { SummonView } from '../components/SummonView';
 import { originalUrl } from '../summon/faces';
 import { useStage } from '../components/useStage';
@@ -29,9 +30,13 @@ export function CardPage({ id, save, onSave }) {
 
   const boxes = stage.wide ? layout(focus, stage.width, stage.height, textHeight) : null;
   const place = key => boxes && { transform: `translate(${boxes[key].x}px, ${boxes[key].y}px) scale(${boxes[key].scale})` };
+  const sign = signOf(id), kind = { sign: 'Star sign', planet: 'Planet', element: 'Element' }[sign.kind];
+  // The Fool is numbered zero: he is the traveller, and the road of numbered cards starts after him
+  const nth = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first'][id - 1];
   const more = (title, body) => <details><summary>{title}</summary>{body}</details>;
 
   return (
+    <>
     <main className={boxes ? 'card-page wide' : 'card-page'} data-focus={focus ?? 'none'}
       style={boxes && { width: stage.width, height: stage.height }}
       onClick={e => e.target === e.currentTarget && setFocus(null)}>
@@ -39,14 +44,15 @@ export function CardPage({ id, save, onSave }) {
         <button type="button" aria-expanded={focus === 'original'} onClick={() => toggle('original')}>
           <img src={originalUrl(id)} alt={`1909 original of ${card.name}`} />
         </button>
-        <figcaption>1909 original, by Pamela Colman Smith</figcaption>
+        <figcaption>The 1909 original,<br />drawn by Pamela Colman Smith</figcaption>
       </figure>
       <SummonView card={card} settings={save.settings} onSettings={settings => onSave({ ...save, settings })}
         style={place('card')} onTap={started => (started ? setFocus('card') : toggle('card'))} />
-      <article className="panel" style={boxes && { ...place('text'), maxHeight: boxes.text.maxHeight }} onClick={() => setFocus('text')}>
+      <article className="panel book" style={boxes && { ...place('text'), maxHeight: boxes.text.maxHeight }} onClick={() => setFocus('text')}>
         <div ref={words}>
-          <h1>{`${card.numeral} ${card.name}`}</h1>
-          <p className="keywords">{card.keywords.join(', ')}</p>
+          <h1><span className="numeral">{card.numeral}</span> {card.name}</h1>
+          <p className="nth">{`${nth ? `The ${nth} card` : 'The traveller'}: ${card.keywords.join(', ').toLowerCase()}`}</p>
+          <p className="sign">{`${kind}: ${sign.name}`}</p>
           <p className="short">{card.short}</p>
           <p>{card.upright}</p>
           <p className="journey">{card.journey}</p>
@@ -56,11 +62,18 @@ export function CardPage({ id, save, onSave }) {
           {more('Work', <p>{card.work}</p>)}
           {more('Money', <p>{card.money}</p>)}
           <div className="neighbours">
-            {before ? <a href={`#/card/${before.id}`}>{`Previous: ${before.name}`}</a> : <span />}
-            {after && <a href={`#/card/${after.id}`}>{`Next: ${after.name}`}</a>}
+            {before ? <a href={`#/card/${before.id}`}><small>Previous</small>{before.name}</a> : <span />}
+            {after && <a href={`#/card/${after.id}`}><small>Next</small>{after.name}</a>}
           </div>
         </div>
       </article>
     </main>
+    {/* how far along the Fool's road this card is */}
+    <div className="road" aria-hidden="true">
+      <span>The Fool</span>
+      <ol>{CARDS.map(c => <li key={c.id} className={c.id === id ? 'here' : c.id < id ? 'walked' : undefined} />)}</ol>
+      <span>The World</span>
+    </div>
+    </>
   );
 }

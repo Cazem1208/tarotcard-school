@@ -1,0 +1,67 @@
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { vi } from 'vitest';
+import { Reading } from './Reading';
+import { stubCanvas } from '../test/fakeCtx';
+import { CARDS } from '../data/cards';
+
+beforeAll(stubCanvas);
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+const save = { passed: [], settings: { mute: true, lessShake: true } };
+const tap = name => fireEvent.click(screen.getByRole('button', { name }));
+const wait = () => act(() => { vi.advanceTimersByTime(3000); });
+const show = () => render(<Reading save={save} onSave={vi.fn()} rng={() => .99} />);
+
+function upTo(topic, spread) {
+  show();
+  tap(new RegExp(`^${topic}`));
+  if (spread) tap(new RegExp(`^${spread}`));
+  tap('Shuffle the deck'); wait();
+  tap('Cut the deck');
+  tap('Pile 2');
+}
+
+test('topic, spread, shuffle, cut, draw, turn over, and the reading is told', () => {
+  upTo('Love', 'Past, present, future');
+  for (let i = 0; i < 3; i++) fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
+  expect(screen.queryByRole('button', { name: /^Draw card/ })).toBeNull();
+  wait();
+  expect(screen.queryByText('Your reading')).toBeNull();
+  tap('Turn all the cards'); wait();
+  expect(screen.getByText('Your reading')).toBeTruthy();
+  expect(screen.getAllByText(/^(Past|Present|Future): /, { selector: 'li' })).toHaveLength(3);
+});
+test('turning one card shows what it says about the topic', () => {
+  upTo('Love', 'One card');
+  fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
+  wait();
+  tap('Turn over Your card'); wait();
+  expect(CARDS.some(c => screen.queryByText(c.love))).toBe(true);
+});
+test('you can start again', () => {
+  upTo('Myself', 'One card');
+  tap('Start again');
+  expect(screen.getByRole('heading', { name: 'What is on your mind?' })).toBeTruthy();
+});
+test('the Celtic Cross asks for ten cards', () => {
+  upTo('Study and work', 'Celtic Cross');
+  expect(screen.getByText('Draw 10 cards. 10 left.')).toBeTruthy();
+});
+test('starting again mid-deal leaves nothing behind', () => {
+  upTo('Myself', 'One card');
+  fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
+  tap('Start again'); wait();
+  expect(screen.getByRole('heading', { name: 'What is on your mind?' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Turn all the cards' })).toBeNull();
+});
+test('looking up a card and coming back finds the reading still on the table', () => {
+  const memory = {};
+  const props = { save, onSave: vi.fn(), rng: () => .99, memory };
+  const first = render(<Reading {...props} />);
+  tap(/^Love/); tap(/^One card/); tap('Shuffle the deck'); wait(); tap('Cut the deck'); tap('Pile 1');
+  fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
+  first.unmount();
+  render(<Reading {...props} />); wait(); // the last card finishes landing
+  tap('Turn over Your card'); wait();
+  expect(screen.getByText('Your reading')).toBeTruthy();
+});

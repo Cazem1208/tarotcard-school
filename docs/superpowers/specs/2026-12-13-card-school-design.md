@@ -109,3 +109,12 @@ She can open any of the 22 cards, finish the lessons, and watch The Emperor, The
 - A summon keeps moving until the viewer pauses it; it can be replayed.
 - The card page is original (smaller), our card, description. Choosing one expands it smoothly.
 - Sound and story, second round (2026-12-13): the Emperor is a full story scene like the other cards; every card has its own music and story sounds (`src/summon/audio/scores.js`) and extra story effects (`src/summon/effects.js`). All sound is made in code; there are no sound files.
+
+## Change: night-sky redesign and "Ask the Stars"
+
+Asked for by the player: the night-sky look (mock C) as the theme, the table home page and book-style descriptions (mock B), the pinned 1909 original (mock A), and a new section for doing readings the way people do with real cards.
+
+- Theme: night sky, moon, paper mountains; Marcellus and Karla, with Alegreya and Grenze Gotisch inside the book.
+- Home: fan of cards over an astrology wheel; deck, spread and book open the library, Ask the Stars and lessons.
+- Card page: book description with the card's star sign, planet or element; the Fool to World road below.
+- Ask the Stars: topic, question, spread (one, past/present/future, situation/obstacle/advice, you/them/between, yes or no, Celtic Cross), shuffle, cut in three, draw, turn over, summary. 22 Major Arcana only. Reversed cards optional.
