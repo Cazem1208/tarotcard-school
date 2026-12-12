@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPlayer } from '../summon/player';
 import { createSound } from '../summon/sound';
+import { SCORES } from '../summon/audio/scores';
 import { summonFor } from '../summon/index';
 import { getFace } from '../summon/faces';
 
@@ -11,6 +12,7 @@ export function SummonView({ card, settings, onSettings, style, onTap }) {
   useEffect(() => {
     setShow({ started: false, paused: false });
     const sound = createSound();
+    sound.load(SCORES[card.id]);
     player.current = createPlayer(canvas.current, { card, summon: summonFor(card.id), face: getFace(card.id), settings, sound });
     const watch = globalThis.IntersectionObserver
       && new IntersectionObserver(entries => player.current.setVisible(entries.at(-1).isIntersecting));

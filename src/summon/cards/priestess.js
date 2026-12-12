@@ -4,7 +4,6 @@ import { clamp, ease, smooth, back, lerp, rnd, put } from '../paper';
 
 export const create = story({
   sky: ['#0a1238', '#24508a', '#4f8fae'], bannerAt: 2.6, settleAt: 4.0,
-  sounds: [[0.1, 'unfold'], [1.2, 'chime', [392, 466]], [2.2, 'chime', [523, 622, 784]], [2.6, 'stream']],
   build() {
     const pillar = (x, body, mark) => piece(s => { s.poly([[x - 48, 250], [x + 48, 250], [x + 48, 800], [x - 48, 800]], body); s.disc(x, 244, 68, C.grey, 24); s.disc(x, 800, 70, C.grey, 24); s.poly([[x - 34, 180], [x + 34, 180], [x + 48, 232], [x - 48, 232]], C.stone); for (const d of [-20, 0, 20]) s.line([[x + d, 280], [x + d, 770]], mark, 5); }, 14);
     const left = pillar(92, C.dark, '#4a3040'), right = pillar(508, C.cream, C.stone);

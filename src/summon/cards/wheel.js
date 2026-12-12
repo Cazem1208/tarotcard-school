@@ -4,7 +4,6 @@ import { clamp, ease, smooth, back, lerp, rnd, put } from '../paper';
 
 export const create = story({
   sky: ['#2f6f8f', '#8fd4f0', '#d8f0fa'], bannerAt: 3.0, settleAt: 4.2,
-  sounds: [[0.1, 'unfold'], [0.8, 'thunk', .1], [1.1, 'thunk', .3], [1.45, 'thunk', .5], [1.9, 'thunk', .7], [2.5, 'thunk', .9], [2.9, 'chime', [523, 659, 784, 1047]]],
   bursts: [[.8, 300, 470, [C.pale, C.gold, C.white]]],
   build() {
     const wheel = piece(s => {

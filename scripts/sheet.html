@@ -7,7 +7,7 @@
   import { summonFor } from '../src/summon/index';
   import { getFace } from '../src/summon/faces';
   import { CARDS } from '../src/data/cards';
-  const quiet = { play() {}, setMuted() {}, stop() {} };
+  const quiet = new Proxy({}, { get: () => () => {} });
   for (const id of location.hash.slice(1).split(',').map(Number)) {
     const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 900; canvas.style.width = '244px';
     let time = 0, next = null;

@@ -4,7 +4,6 @@ import { clamp, ease, smooth, back, lerp, rnd, put } from '../paper';
 
 export const create = story({
   sky: ['#7d1630', '#9c1f38', '#c2602a'], bannerAt: 3.3, settleAt: 4.4,
-  sounds: [[0.1, 'unfold'], [1.2, 'thunk', .3], [1.9, 'thunk', .5], [2.5, 'thunk', .7], [3.1, 'chime', [523, 784, 1047]]],
   bursts: [[3.1, 300, 300, [C.pale, C.white]]], flashes: [3.1],
   build() {
     const hall = piece(s => { s.poly([[0, 180], [600, 180], [600, 560], [0, 560]], '#5a1028'); for (let x = 20; x < 600; x += 80) s.poly([[x, 180], [x + 34, 180], [x + 30, 560], [x + 4, 560]], '#6f1530'); s.poly([[0, 760], [600, 760], [600, 900], [0, 900]], C.stone); }, 9);

@@ -4,7 +4,7 @@ import { clamp, ease, smooth, back, lerp, rnd, put } from '../paper';
 
 export const create = story({
   sky: ['#f7b45a', '#f7d265', '#fbe6a6'], bannerAt: 2.4, settleAt: 3.6,
-  sounds: [[0.1, 'unfold'], [0.9, 'chime', [523, 659, 784]], [2.1, 'chime', [784, 988, 1175, 1568]]], bursts: [[2.1, 380, 400, [C.white, C.pale, '#f7c6cf']]],
+   bursts: [[2.1, 380, 400, [C.white, C.pale, '#f7c6cf']]],
   build() {
     const farPeaks = piece(s => s.poly([[0, 640], [90, 470], [170, 560], [270, 420], [360, 560], [470, 430], [600, 580], [600, 900], [0, 900]], '#c98a6a'), 10);
     const snow = piece(s => { s.poly([[238, 462], [270, 420], [304, 472], [282, 462], [268, 478], [254, 462]], C.white); s.poly([[440, 466], [470, 430], [504, 470], [484, 464], [470, 478], [458, 462]], C.white); }, 4);

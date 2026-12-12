@@ -77,7 +77,10 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     const time = now(), t = seconds();
     dt = Math.min(0.05, (time - previous) / 1000); previous = time;
     if (!revealed && t >= FLIP) { revealed = true; if (t - FLIP <= STALE) sound.play('reveal'); }
-    if (summon && t >= ACT) for (const e of dueEvents(summon.events, fired, t - ACT)) e.run(fx);
+    if (summon && t >= ACT) {
+      for (const e of dueEvents(summon.events, fired, t - ACT)) e.run(fx);
+      sound.advance(t - ACT);
+    }
     render();
     schedule();
   }
@@ -94,15 +97,16 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     paused: () => pausedAt !== null,
     pause() {
       if (dead || start === null || pausedAt !== null) return;
-      pausedAt = now(); if (frameId !== null) caf(frameId); frameId = null; sound.stop();
+      pausedAt = now(); if (frameId !== null) caf(frameId); frameId = null; sound.pause();
     },
     resume() {
       if (pausedAt === null) return;
-      start += now() - pausedAt; pausedAt = null; previous = now(); schedule();
+      start += now() - pausedAt; pausedAt = null; previous = now(); sound.resume(); schedule();
     },
     play() {
       if (dead) return;
       halt(); revealed = false; start = previous = now();
+      sound.rewind(0);
       sound.play('flip'); // made inside the tap, or phones block the audio
       schedule();
     },
@@ -111,6 +115,8 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
       halt(); revealed = true;
       summon?.events.forEach(e => fired.add(e));
       previous = now(); start = previous - (endsAt() + 0.7) * 1000;
+      sound.unlock();
+      if (summon) sound.rewind(summon.settleAt + .7);
       render();
       schedule();
     },

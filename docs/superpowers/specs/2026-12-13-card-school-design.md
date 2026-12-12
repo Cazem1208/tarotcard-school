@@ -108,3 +108,4 @@ She can open any of the 22 cards, finish the lessons, and watch The Emperor, The
 - All 22 cards have their own story summon.
 - A summon keeps moving until the viewer pauses it; it can be replayed.
 - The card page is original (smaller), our card, description. Choosing one expands it smoothly.
+- Sound and story, second round (2026-12-13): the Emperor is a full story scene like the other cards; every card has its own music and story sounds (`src/summon/audio/scores.js`) and extra story effects (`src/summon/effects.js`). All sound is made in code; there are no sound files.

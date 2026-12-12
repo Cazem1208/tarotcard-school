@@ -4,7 +4,6 @@ import { clamp, ease, smooth, back, lerp, rnd, put } from '../paper';
 
 export const create = story({
   sky: ['#1c3a70', '#2f6f8f', '#8fd4f0'], bannerAt: 3.3, settleAt: 4.6,
-  sounds: [[0.1, 'unfold'], [0.6, 'chime', [392]], [1.0, 'chime', [494]], [1.4, 'chime', [587]], [1.8, 'chime', [740]], [2.6, 'slam'], [3.2, 'chime', [523, 784, 1047, 1568]]],
   bursts: [[2.6, 300, 176, [C.red, C.pale, C.white]], [2.6, 300, 768, [C.red, C.pale, C.white]]], flashes: [2.6],
   build() {
     const leaf = colour => piece(s => { s.poly([[300, 414], [324, 440], [318, 474], [300, 490], [282, 474], [276, 440]], colour); s.line([[300, 424], [300, 480]], C.pale, 3); }, 6);

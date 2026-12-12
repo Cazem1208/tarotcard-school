@@ -87,9 +87,9 @@ export function motes(g, u, { n = 30, colours, speed = 30, sway = 14, size = 5, 
 
 /*
  * A story summon. `build` cuts the paper once and returns paint(g, u), where u is seconds since
- * the summon began. Events are [time, sound, argument]; bursts are [time, x, y, colours].
+ * the summon began. Sound lives in audio/scores.js; bursts are [time, x, y, colours].
  */
-export function story({ sky, bannerAt, settleAt, faceAt = settleAt, sounds = [], bursts = [], shakes = [], flashes = [], build }) {
+export function story({ sky, bannerAt, settleAt, faceAt = settleAt, bursts = [], shakes = [], flashes = [], build }) {
   return function create() {
     const paint = build();
     const background = makePiece(c => {
@@ -98,7 +98,6 @@ export function story({ sky, bannerAt, settleAt, faceAt = settleAt, sounds = [],
     }, 0);
     const whole = (g, u) => { g.drawImage(background, 0, 0); paint(g, u); };
     const events = [
-      ...sounds.map(([at, name, arg]) => ({ at, run: fx => fx.sound(name, arg) })),
       ...bursts.map(([at, x, y, colours]) => ({ at, run: fx => fx.spray(x, y, 70, 440, 220, colours, 12) })),
     ].sort((a, b) => a.at - b.at);
     return {

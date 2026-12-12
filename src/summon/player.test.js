@@ -19,7 +19,7 @@ const make = (extra = {}) => createPlayer({ getContext: () => fakeCtx() }, {
 beforeAll(stubCanvas);
 beforeEach(() => {
   time = 0; pending = new Map(); ids = 0;
-  sound = { play: vi.fn(), setMuted: vi.fn(), stop: vi.fn(), dispose: vi.fn() };
+  sound = { play: vi.fn(), setMuted: vi.fn(), stop: vi.fn(), dispose: vi.fn(), advance: vi.fn(), rewind: vi.fn(), unlock: vi.fn(), pause: vi.fn(), resume: vi.fn() };
   events = [{ at: 0, run: fx => fx.sound('unfold') }, { at: 1, run: fx => fx.sound('slam') }];
   p = make();
 });
@@ -78,12 +78,13 @@ test('pause freezes the show and resume carries on from the same moment', () => 
   p.pause();
   expect(p.paused()).toBe(true);
   expect(pending.size).toBe(0);
-  expect(sound.stop).toHaveBeenCalled();
+  expect(sound.pause).toHaveBeenCalled(); // the music is held, not cut off
   time += 60000;
   expect(p.phase()).toBe('act');
   p.setVisible(false); p.setVisible(true);
   expect(pending.size).toBe(0);
   p.resume();
+  expect(sound.resume).toHaveBeenCalled();
   expect(pending.size).toBe(1);
   expect(p.phase()).toBe('act');
 });
@@ -101,4 +102,16 @@ test('nothing is redrawn while the card is scrolled out of sight', () => {
   expect(pending.size).toBe(1);
   p.destroy(); p.setVisible(true);
   expect(pending.size).toBe(0);
+});
+test('the soundtrack follows the summon clock', () => {
+  p.play(); step(2000);
+  expect(sound.advance).not.toHaveBeenCalled(); // the card is still turning
+  step(1300);
+  expect(sound.advance.mock.calls.at(-1)[0]).toBeCloseTo(1, 1);
+});
+test('skipping starts the music at the finished picture', () => {
+  p.skip(); step(16);
+  expect(sound.unlock).toHaveBeenCalled(); // inside the tap, or phones block the audio
+  expect(sound.rewind).toHaveBeenLastCalledWith(3.2);
+  expect(sound.advance.mock.calls.at(-1)[0]).toBeGreaterThanOrEqual(3.2);
 });

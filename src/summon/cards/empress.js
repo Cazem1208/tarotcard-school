@@ -4,7 +4,6 @@ import { clamp, ease, smooth, back, lerp, rnd, put } from '../paper';
 
 export const create = story({
   sky: ['#f2b45a', '#f7cf80', '#c2702f'], bannerAt: 3.0, settleAt: 4.0,
-  sounds: [[0.1, 'unfold'], [1.0, 'chime', [392, 494]], [1.8, 'chime', [587, 740]], [2.6, 'chime', [784, 988, 1175]], [2.7, 'stream']],
   bursts: [[2.6, 300, 420, ['#f7c6cf', C.white, C.pale]]],
   build() {
     const woods = piece(s => { for (let i = 0; i < 9; i++) { const x = 20 + i * 72, y = 420 + rnd(i) * 70; s.line([[x, y], [x, 620]], C.brown, 14); s.disc(x, y - 20, 48, i % 2 ? C.forest : C.green, 70); } s.poly([[0, 570], [600, 560], [600, 900], [0, 900]], '#9a7a3a'); }, 12);

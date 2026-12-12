@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<body>
+<script type="module">
+  // Renders each card's first seconds of sound without speakers, for scripts/listen.py
+  import { createKit, VOICES, SFX } from '../src/summon/audio/instruments';
+  import { SCORES } from '../src/summon/audio/scores';
+  import { due } from '../src/summon/audio/score';
+  import { LOUDNESS } from '../src/summon/sound';
+  window.render = async (id, seconds) => {
+    const rate = 32000, ac = new OfflineAudioContext(2, rate * seconds, rate);
+    const out = ac.createGain(); out.gain.value = LOUDNESS;
+    const kit = createKit(ac, out);
+    // what the player itself plays: the flip, then the chime as the card shows; the summon starts at 2.3 s
+    SFX.flip(kit, 0); SFX.reveal(kit, .7);
+    for (const e of due(SCORES[id], 0, seconds - 2.3)) {
+      if (e.voice) VOICES[e.voice](kit, e.midi, 2.3 + e.at, e.dur, e.vel);
+      else SFX[e.sfx](kit, 2.3 + e.at, e.arg);
+    }
+    const audio = await ac.startRendering();
+    const left = audio.getChannelData(0), right = audio.getChannelData(1);
+    const pcm = new Int16Array(left.length * 2);
+    let peak = 0, sum = 0, bad = 0;
+    for (let i = 0; i < left.length; i++) for (const [c, data] of [left, right].entries()) {
+      const v = data[i]; if (!Number.isFinite(v)) bad++; peak = Math.max(peak, Math.abs(v)); sum += v * v; pcm[i * 2 + c] = Math.max(-1, Math.min(1, v)) * 32767;
+    }
+    let text = ''; const bytes = new Uint8Array(pcm.buffer);
+    for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    return { peak, rms: Math.sqrt(sum / left.length / 2), bad, rate, pcm: btoa(text) };
+  };
+  window.ready = true;
+</script>

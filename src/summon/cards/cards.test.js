@@ -14,6 +14,5 @@ test.each(Object.entries(modules))('%s runs start to finish and keeps moving', (
   for (let u = 0; u <= s.settleAt + 20; u += 0.05) s.draw(fakeCtx(), u, fx);
   s.events.forEach(e => e.run(fx));
   s.paintFace(fakeCtx());
-  expect(fx.sound).toHaveBeenCalled();
   expect(fx.footing).toHaveBeenCalled();
 });

@@ -4,7 +4,6 @@ import { clamp, ease, smooth, back, lerp, rnd, put } from '../paper';
 
 export const create = story({
   sky: ['#f2b45a', '#f7d265', '#e8a23c'], bannerAt: 2.7, settleAt: 3.8,
-  sounds: [[0.1, 'unfold'], [0.9, 'chime', [523]], [1.2, 'chime', [659]], [1.5, 'chime', [784]], [1.8, 'chime', [988]], [2.4, 'slam']],
   bursts: [[2.4, 300, 250, [C.white, C.pale, C.red]]], shakes: [[2.4, .5, 16]], flashes: [2.4],
   build() {
     const bower = piece(s => { for (let i = 0; i < 16; i++) { const x = 20 + i * 38; s.disc(x, 150 + rnd(i) * 40, 30, C.forest); s.disc(x + 10, 168 + rnd(i + 2) * 46, 13, i % 2 ? C.red : C.white); } }, 10);

@@ -4,7 +4,6 @@ import { clamp, ease, smooth, back, lerp, rnd, put } from '../paper';
 
 export const create = story({
   sky: ['#8fd4f0', '#f6c868', '#f29a6a'], bannerAt: 3.0, settleAt: 4.1,
-  sounds: [[0.1, 'unfold'], [0.9, 'chime', [523, 659]], [1.8, 'chime', [587, 740, 880]], [2.6, 'chime', [659, 831, 988, 1319]]],
   bursts: [[2.6, 300, 600, [C.red, '#f7c6cf', C.white]]],
   build() {
     const mountain = piece(s => { s.poly([[170, 700], [300, 420], [430, 700]], '#8a5a7a'); s.poly([[262, 502], [300, 420], [340, 506], [314, 492], [298, 514], [282, 494]], C.white); }, 8);

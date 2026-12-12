@@ -4,7 +4,6 @@ import { clamp, ease, smooth, back, lerp, rnd, put } from '../paper';
 
 export const create = story({
   sky: ['#1c3a70', '#4f8fae', '#f2b45a'], bannerAt: 2.9, settleAt: 4.0,
-  sounds: [[0.1, 'unfold'], [0.7, 'rumble'], [2.2, 'slam'], [2.4, 'chime', [392, 523, 659, 784]]],
   bursts: [[2.2, 300, 760, [C.pale, C.stone, C.white]]], shakes: [[.7, 1.2, 9], [2.2, .5, 20]], flashes: [2.2],
   build() {
     const city = piece(s => { for (let i = 0; i < 13; i++) { const x = i * 48, h = 70 + rnd(i) * 130; s.poly([[x, 620], [x, 620 - h], [x + 22, 620 - h - 26], [x + 44, 620 - h], [x + 44, 620]], i % 2 ? '#8a6a7a' : '#a4845a'); } }, 7);
