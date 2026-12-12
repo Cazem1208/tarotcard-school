@@ -6,8 +6,8 @@ beforeAll(stubCanvas);
 
 test('home leads to the library and the lessons, games are coming soon', () => {
   render(<App />);
-  expect(screen.getByRole('link', { name: /Card library/ }).getAttribute('href')).toBe('#/library');
-  expect(screen.getByRole('link', { name: /Lessons/ }).getAttribute('href')).toBe('#/lessons');
+  expect(screen.getByRole('link', { name: /Open any card/ }).getAttribute('href')).toBe('#/library');
+  expect(screen.getByRole('link', { name: /Three cards at a time/ }).getAttribute('href')).toBe('#/lessons');
   expect(screen.getAllByText(/Coming soon/)).toHaveLength(2);
 });
 test('library shows all 22', () => {
@@ -25,7 +25,7 @@ test('opens even when the browser blocks storage', () => {
   Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('blocked'); } });
   try {
     render(<App />);
-    expect(screen.getByRole('link', { name: /Card library/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Open any card/ })).toBeTruthy();
   } finally {
     Object.defineProperty(window, 'localStorage', real);
   }
