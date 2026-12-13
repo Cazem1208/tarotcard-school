@@ -1,0 +1,23 @@
+@font-face { font-family: Marcellus; src: url('@fontsource/marcellus/files/marcellus-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: Karla; font-weight: 400; src: url('@fontsource/karla/files/karla-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: Karla; font-weight: 700; src: url('@fontsource/karla/files/karla-latin-700-normal.woff2') format('woff2'); }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: linear-gradient(#070d24, #152a58 70%, #3d3f75); color: #f4ecd8; font: 17px/1.45 Karla, system-ui, sans-serif; overflow-x: hidden; }
+main { overflow-x: clip; max-width: 940px; margin: 0 auto; padding: 10px 16px 24px; }
+h1 { font: 400 2rem Marcellus, Georgia, serif; color: #fff3c4; margin: 4px 0; }
+.lead { margin: 0 0 8px; }
+.layout { display: flex; gap: 34px; align-items: flex-start; justify-content: center; }
+.stage { position: relative; flex: none; width: min(400px, calc((100vh - 150px) * .667), 90vw); margin: 20px 24px; }
+#shaker { position: relative; border-radius: 6px; box-shadow: 0 0 0 2px #e8b844, 0 0 40px rgba(255, 214, 120, .3); }
+#card { display: block; width: 100%; aspect-ratio: 2 / 3; background: #0d0a1c; border-radius: 6px; }
+#flash { position: absolute; inset: 0; background: #fffbe8; opacity: 0; pointer-events: none; border-radius: 6px; }
+#burst { position: absolute; left: -35%; top: -25%; width: 170%; height: 150%; pointer-events: none; }
+.side { flex: 1; min-width: 250px; max-width: 360px; display: flex; flex-direction: column; gap: 14px; padding-top: 20px; }
+select { font: inherit; margin-left: 8px; padding: 5px 8px; border-radius: 8px; border: 2px solid #e8b844; background: #0a102c; color: inherit; }
+button { font: 700 1rem Karla, system-ui, sans-serif; color: inherit; background: rgba(10, 16, 44, .9); border: 2px solid #e8b844; border-radius: 14px; padding: 10px 14px; cursor: pointer; text-align: left; }
+button span { display: block; font-weight: 400; font-size: .9rem; opacity: .85; }
+button[aria-pressed="true"] { background: #e8b844; color: #1b1638; }
+#choices { display: grid; gap: 10px; }
+#mute { align-self: flex-start; border-radius: 40px; }
+:focus-visible { outline: 3px solid #fff3c4; outline-offset: 3px; }
+@media (max-width: 760px) { .layout { flex-direction: column; align-items: center; gap: 0; } .stage { width: 74vw; } .side { width: 100%; } }

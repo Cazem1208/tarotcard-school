@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card School: pick a summon burst</title>
+</head>
+<body>
+<main>
+  <h1>Pick a summon burst</h1>
+  <p class="lead">Press a letter to play it. Each one trembles, then bursts. No boom sound is added.</p>
+  <div class="layout">
+    <div class="stage">
+      <div id="shaker">
+        <canvas id="card" width="600" height="900"></canvas>
+        <div id="flash"></div>
+      </div>
+      <canvas id="burst" aria-hidden="true"></canvas>
+    </div>
+    <div class="side">
+      <label>Card <select id="which"></select></label>
+      <div id="choices"></div>
+      <button type="button" id="mute" aria-pressed="false">Mute</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="./shake.js"></script>
+</body>
+</html>
