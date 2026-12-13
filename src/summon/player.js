@@ -2,6 +2,7 @@
 import { W, H, clamp, dusk, banner, drawCard } from './paper';
 
 const FLIP = 0.7, ACT = 1.2, PLAIN_BANNER = 0.4, STALE = 0.25;
+const JOLT = 0.6, REACH = 7; // the shake as a scene bursts out: how long, and how far in pixels
 
 // Events that are due now. Ones missed by more than a moment are dropped so sounds never pile up.
 export function dueEvents(events, fired, u) {
@@ -53,8 +54,16 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     },
   };
 
+  // The whole card moves on the page, not the picture inside it, so no bare edges show.
+  function jolt(u) {
+    if (!canvas.style) return;
+    const left = summon && !gentle && u >= 0 && u < JOLT ? 1 - u / JOLT : 0;
+    canvas.style.translate = left ? `${(Math.sin(u * 70 + 1) * REACH * left).toFixed(1)}px ${(Math.sin(u * 93) * REACH * .6 * left).toFixed(1)}px` : '';
+  }
+
   function render() {
     const t = start === null ? -1 : seconds();
+    jolt(t - ACT);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H);
     if (!summon || t < ACT) {
       dusk(g, '#2b2455', '#0d0a1c');
@@ -89,7 +98,7 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
 
   function halt() {
     if (frameId !== null) caf(frameId);
-    frameId = null; bits = []; pausedAt = null; fired.clear(); sound.stop();
+    frameId = null; bits = []; pausedAt = null; fired.clear(); sound.stop(); jolt(-1);
   }
 
   setSettings(settings);
@@ -99,7 +108,7 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
     paused: () => pausedAt !== null,
     pause() {
       if (dead || start === null || pausedAt !== null) return;
-      pausedAt = now(); if (frameId !== null) caf(frameId); frameId = null; sound.pause();
+      pausedAt = now(); if (frameId !== null) caf(frameId); frameId = null; sound.pause(); jolt(-1);
     },
     resume() {
       if (pausedAt === null) return;

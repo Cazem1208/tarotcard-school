@@ -139,3 +139,48 @@ test('skipping to the end still moves on after the breath', () => {
   p.play(); p.skip(); step(1500);
   expect(onFinished).toHaveBeenCalledTimes(1);
 });
+
+// the whole card jolts as its scene bursts out, the same for every card
+const shaken = (extra = {}) => {
+  const canvas = { getContext: () => fakeCtx(), style: { translate: '' } };
+  const player = createPlayer(canvas, {
+    card: { id: 1, numeral: 'I', name: 'The Magician', keywords: ['a', 'b', 'c'] },
+    summon: summon(), face: {}, settings: { mute: false, lessShake: false }, sound, now: () => time, raf, caf, ...extra,
+  });
+  const offsets = ms => { const seen = []; for (let t = 0; t < ms; t += 16) { step(16); seen.push(canvas.style.translate); } return seen; };
+  return { canvas, player, offsets };
+};
+const size = v => (v ? Math.hypot(...v.split(' ').map(parseFloat)) : 0);
+
+test('the card shakes a little as the summon bursts out, then settles', () => {
+  const { player, offsets } = shaken();
+  player.play();
+  expect(offsets(1150).every(v => !v)).toBe(true); // still while it turns over
+  const burst = offsets(500).map(size);
+  expect(Math.max(...burst)).toBeGreaterThan(3);
+  expect(Math.max(...burst)).toBeLessThan(12);
+  expect(new Set(burst).size).toBeGreaterThan(5); // it moves, not just shifts
+  expect(offsets(800).at(-1)).toBe('');
+});
+test('it shakes again on replay', () => {
+  const { player, offsets } = shaken();
+  player.play(); offsets(2500);
+  player.play();
+  expect(Math.max(...offsets(1700).map(size))).toBeGreaterThan(3);
+});
+test('less shaking means no shake, even if chosen part way through', () => {
+  const calm = shaken({ settings: { mute: false, lessShake: true } });
+  calm.player.play();
+  expect(calm.offsets(2200).every(v => !v)).toBe(true);
+  const { canvas, player, offsets } = shaken();
+  player.play(); offsets(1300);
+  player.setSettings({ mute: false, lessShake: true }); offsets(32);
+  expect(canvas.style.translate).toBe('');
+});
+test('pausing or skipping never leaves the card sitting off centre', () => {
+  const { canvas, player, offsets } = shaken();
+  player.play(); offsets(1300);
+  player.pause(); expect(canvas.style.translate).toBe('');
+  player.resume(); offsets(32);
+  player.skip(); expect(canvas.style.translate).toBe('');
+});
