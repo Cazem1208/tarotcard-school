@@ -177,7 +177,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
                       </span>
                     </button>
                   )}
-                  <span className="where">{p.title}</span>
+                  <span className="where">{p.title}{turned.includes(i) && drawn[i].reversed && <small>reversed</small>}</span>
                 </li>
               ))}
             </ol>

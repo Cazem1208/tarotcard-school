@@ -174,7 +174,11 @@ summary { cursor: pointer; font: 700 1.15rem var(--page); list-style: none; disp
 summary::-webkit-details-marker { display: none; }
 summary::after { content: '+'; } details[open] summary::after { content: '−'; }
 dt { font-weight: 700; } dd { margin: 0 0 8px; }
-.neighbours { display: flex; justify-content: space-between; margin-top: 18px; gap: 12px; }
+.neighbours { display: flex; justify-content: space-between; gap: 12px; }
+/* previous and next stay at the foot of the page while the words scroll above them */
+.book .neighbours { position: sticky; bottom: 0; z-index: 1; margin: 18px -38px -22px -40px; padding: 8px 38px 12px 40px; border-top: 1px solid #b9a57e; border-radius: 0 0 14px 5px; background: linear-gradient(90deg, #a8946c, var(--paper) 30px); box-shadow: 0 -10px 12px -10px rgba(60, 30, 10, .45); }
+.wide .book .neighbours { bottom: -22px; }
+.wide article { scroll-padding-bottom: 90px; }
 .neighbours a { text-decoration: none; font-weight: 700; } .neighbours a:last-child { text-align: right; }
 .neighbours small { display: block; font: italic .8rem var(--page); color: #6a5038; }
 
@@ -303,7 +307,8 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 .reading.open header h1 { font-size: 1.5rem; }
 .reading.open .board { display: flex; align-items: flex-start; justify-content: center; gap: 8px; min-height: 0; margin-top: 8px; }
 .open .rail { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100px; }
-.reading.open .spot.spot { display: flex; flex-direction: column; gap: 10px; margin: 0; --w: clamp(56px, 11vh, 92px); }
+.reading.open .spot.spot { display: flex; flex-direction: column; gap: 10px; margin: 0; --w: clamp(52px, 9vh, 92px); }
+.where small { display: block; font: italic .72rem var(--page); opacity: .85; }
 .reading.open .spot.spot.celtic { display: grid; grid-template-columns: repeat(2, var(--w)); grid-template-rows: none; gap: 6px 12px; --w: clamp(42px, 7.4vh, 62px); }
 .open .spot.spot.celtic li { grid-area: auto; rotate: none; scale: 1; translate: none; }
 .open .spot.spot.celtic .where { display: none; }
@@ -317,7 +322,6 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 .for-you { border-block: 3px double #9c7b4a; padding: 2px 0 6px; margin: 12px 0; }
 .for-you h3, .stage h3 { font: 1.15rem var(--title); color: var(--wine); margin: 10px 0 4px; }
 .upside { font-weight: 700; margin: 8px 0 0; }
-.panel.reference.reversed img { rotate: 180deg; }
 .told ul { padding-left: 18px; }
 
 @media (max-width: 899px) {
@@ -345,6 +349,7 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
   .library ul { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
   .library li a { padding: 4px; font-size: .72rem; border-radius: 7px; }
   .book { padding: 18px 26px 18px 30px; }
+  .book .neighbours { margin: 18px -26px -18px -30px; padding: 8px 26px 12px 30px; }
   .book .card-name { font-size: 2.5rem; }
   .road span { font-size: .75rem; } .road li { width: 6px; height: 6px; }
   .lessons li { padding-left: 34px; } .lessons ol::before { left: 12px; } .lessons li::before, .lessons li.locked::before { left: 0; }

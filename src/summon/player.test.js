@@ -29,6 +29,10 @@ test('late events are dropped, not stacked', () => {
   expect(dueEvents(ev, fired, 3.1)).toEqual([ev[2]]);
   expect(dueEvents(ev, fired, 3.2)).toEqual([]);
 });
+test('the summon starts a little over a second after the tap', () => {
+  p.play(); step(1100); expect(p.phase()).toBe('flip');
+  step(200); expect(p.phase()).toBe('act');
+});
 test('goes back, flip, act, done, with each sound once', () => {
   expect(p.phase()).toBe('back');
   p.play(); expect(p.phase()).toBe('flip');
@@ -104,9 +108,9 @@ test('nothing is redrawn while the card is scrolled out of sight', () => {
   expect(pending.size).toBe(0);
 });
 test('the soundtrack follows the summon clock', () => {
-  p.play(); step(2000);
+  p.play(); step(1000);
   expect(sound.advance).not.toHaveBeenCalled(); // the card is still turning
-  step(1300);
+  step(1200);
   expect(sound.advance.mock.calls.at(-1)[0]).toBeCloseTo(1, 1);
 });
 test('skipping starts the music at the finished picture', () => {
@@ -118,7 +122,7 @@ test('skipping starts the music at the finished picture', () => {
 test('says when the show is over, once, after a short breath', () => {
   const onFinished = vi.fn();
   p = make({ onFinished, hold: 1 });
-  p.play(); step(4800 + 500); expect(onFinished).not.toHaveBeenCalled();
+  p.play(); step(3700 + 500); expect(onFinished).not.toHaveBeenCalled();
   step(700); expect(onFinished).toHaveBeenCalledTimes(1);
   step(3000); expect(onFinished).toHaveBeenCalledTimes(1);
 });

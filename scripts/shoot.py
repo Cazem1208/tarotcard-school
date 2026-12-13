@@ -25,7 +25,7 @@ with sync_playwright() as p:
             canvas.click() if kind == 'app' else pg.click(f'#cards button:nth-child({button})')
             last = 0
             for i, u in enumerate(times):
-                t = 2.3 + u
+                t = 1.2 + u
                 pg.clock.run_for(int((t - last) * 1000)); last = t
                 canvas.screenshot(path=str(out / f'{name}-{kind}{i}.png'))
             pg.close()

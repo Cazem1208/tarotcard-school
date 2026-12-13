@@ -111,3 +111,13 @@ test('choosing a card yourself stops the automatic turning', () => {
   tap('Show over'); wait();
   expect(summoning()).toBe(chosen);
 });
+
+test('a reversed card keeps the 1909 reference upright, and says why it is upside down on the table', () => {
+  render(<Reading save={save} onSave={vi.fn()} rng={() => .1} />);
+  tap(/^Love/); tap(/^One card/); tap('Shuffle the deck'); wait(); tap('Cut the deck'); tap('Pile 1');
+  fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]); wait();
+  tap('Turn over Your card'); wait();
+  expect(screen.getByAltText(/^1909 original of /).closest('.reference').className).not.toContain('reversed');
+  expect(screen.getByText('reversed', { selector: 'small' })).toBeTruthy();
+  expect(screen.getByText('This card landed upside down (reversed).')).toBeTruthy();
+});

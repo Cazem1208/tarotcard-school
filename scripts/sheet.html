@@ -18,7 +18,7 @@
     player.play();
     let at = 0;
     for (const t of times) {
-      while (at < 2.3 + t) { at += .033; time = at * 1000; const f = next; next = null; f?.(time); }
+      while (at < 1.2 + t) { at += .033; time = at * 1000; const f = next; next = null; f?.(time); }
       const shot = document.createElement('canvas'); shot.width = 244; shot.height = 366;
       shot.getContext('2d').drawImage(canvas, 0, 0, 244, 366); document.body.append(shot);
     }

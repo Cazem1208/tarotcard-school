@@ -42,7 +42,7 @@ export function CardPage({ id, save, onSave, reading }) {
     <Frame className={boxes ? 'card-page wide' : 'card-page'} data-focus={focus ?? 'none'}
       style={boxes && { width: stage.width, height: stage.height }}
       onClick={e => e.target === e.currentTarget && setFocus(null)}>
-      <figure className={reading?.turned ? 'panel reference reversed' : 'panel reference'} style={place('original')}>
+      <figure className="panel reference" style={place('original')}>
         <button type="button" aria-expanded={focus === 'original'} onClick={() => toggle('original')}>
           <img src={originalUrl(id)} alt={`1909 original of ${card.name}`} />
         </button>

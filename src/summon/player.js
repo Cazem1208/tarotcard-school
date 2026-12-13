@@ -1,7 +1,7 @@
 // Runs one card's show: back, flip, hold, the card's own act, name banner.
 import { W, H, clamp, dusk, banner, drawCard } from './paper';
 
-const FLIP = 0.7, ACT = 2.3, PLAIN_BANNER = 0.4, STALE = 0.25;
+const FLIP = 0.7, ACT = 1.2, PLAIN_BANNER = 0.4, STALE = 0.25;
 
 // Events that are due now. Ones missed by more than a moment are dropped so sounds never pile up.
 export function dueEvents(events, fired, u) {

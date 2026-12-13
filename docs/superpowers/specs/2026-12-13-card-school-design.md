@@ -126,3 +126,7 @@ A turned card summons on the reading page itself, using the card page (1909 orig
 ## Change: a livelier home page
 
 Candles replaced by hanging paper star lanterns. A music-box tune plays on the home page (after the first tap, as browsers require) with a mute button. Each thing you pick up has its own sound: deck (library), shuffle (Ask the Stars), page (lessons), flip (a fan card), and a soft brush on hover. Gold dust follows the pointer and bursts on a tap; fan cards lean toward the pointer; the deck spreads and the book glows on hover. Reduced motion turns the movement off.
+
+## Change: playtest notes
+
+Previous and Next stay pinned to the foot of the book. The 1909 original is always shown upright; a reversed card is marked "reversed" under its position and in the book. The summon starts 1.2 seconds after the tap (was 2.3).
