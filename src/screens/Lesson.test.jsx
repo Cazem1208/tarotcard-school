@@ -62,3 +62,28 @@ test('locked lessons are shown as locked, not linked', () => {
   expect(screen.getAllByRole('link')).toHaveLength(2);
   expect(screen.getAllByText('Locked')).toHaveLength(14);
 });
+test.each([[8], [15]])('reversed lesson %i shows every picture upright', id => {
+  render(<Lesson id={id} save={fresh} onSave={onSave} />);
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('reversed');
+  expect(document.querySelectorAll('img.turned')).toHaveLength(0);
+  click('Start quiz');
+  for (let i = 0; i < 5; i++) {
+    expect(document.querySelectorAll('img.turned')).toHaveLength(0);
+    if (document.querySelector('.question img')) expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Which card is this?');
+    fireEvent.click(screen.getAllByTestId('option')[0]);
+    click('Next');
+  }
+});
+test('the last lesson does not promise another', () => {
+  start(15); answer(5);
+  expect(screen.queryByText(/next lesson is open/)).toBeNull();
+  expect(screen.getByText('Passed. That was the last lesson on the road.')).toBeTruthy();
+});
+test('Escape closes an enlarged original', () => {
+  render(<Lesson id={0} save={fresh} onSave={onSave} />);
+  const button = screen.getByRole('img', { name: `1909 original of ${CARDS[0].name}` }).closest('button');
+  fireEvent.click(button);
+  expect(button.getAttribute('aria-expanded')).toBe('true');
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+});

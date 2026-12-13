@@ -5,11 +5,15 @@ import { stubCanvas } from '../test/fakeCtx';
 import { CARDS } from '../data/cards';
 
 // the summon itself is tested with the player; here a stand-in reports when its show is over
-vi.mock('../components/SummonView', () => ({
-  SummonView: ({ card, autoPlay, onFinished }) => (
-    <div data-testid="summon" data-autoplay={String(!!autoPlay)}>{`Summoning ${card.name}`}<button type="button" onClick={() => onFinished?.()}>Show over</button></div>
-  ),
-}));
+vi.mock('../components/SummonView', async () => {
+  const { useRef } = await import('react');
+  return {
+    SummonView: ({ card, autoPlay, onFinished }) => {
+      const told = useRef(false);
+      return <div data-testid="summon" data-autoplay={String(!!autoPlay)}>{`Summoning ${card.name}`}<button type="button" onClick={() => { if (!told.current) { told.current = true; onFinished?.(); } }}>Show over</button></div>;
+    },
+  };
+});
 const summoning = () => screen.getByTestId('summon').textContent.replace('Show over', '');
 const names = () => screen.getAllByRole('button', { name: /^(Past|Present|Future): / }).map(b => b.getAttribute('aria-label').split(': ')[1]);
 
@@ -112,12 +116,34 @@ test('choosing a card yourself stops the automatic turning', () => {
   expect(summoning()).toBe(chosen);
 });
 
-test('a reversed card keeps the 1909 reference upright, and says why it is upside down on the table', () => {
+const dealReversed = () => {
   render(<Reading save={save} onSave={vi.fn()} rng={() => .1} />);
   tap(/^Love/); tap(/^One card/); tap('Shuffle the deck'); wait(); tap('Cut the deck'); tap('Pile 1');
   fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]); wait();
   tap('Turn over Your card'); wait();
-  expect(screen.getByAltText(/^1909 original of /).closest('.reference').className).not.toContain('reversed');
-  expect(screen.getByText('reversed', { selector: 'small' })).toBeTruthy();
-  expect(screen.getByText('This card landed upside down (reversed).')).toBeTruthy();
+};
+test('a reversed card is never shown upside down, it is labelled reversed instead', () => {
+  dealReversed();
+  expect([...document.querySelectorAll('img.turned')]).toHaveLength(0);
+  expect(screen.getByText('reversed', { selector: '.rev' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /^Your card: .*, reversed$/ })).toBeTruthy();
+  expect(screen.getByText('This card came up reversed.')).toBeTruthy();
+});
+test('turning all after watching the first card plays it again and carries on', () => {
+  deal();
+  tap('Turn over Past'); wait();
+  tap('Show over'); wait();
+  tap('Turn all the cards'); wait();
+  const first = summoning();
+  tap('Show over'); wait();
+  expect(summoning()).not.toBe(first);
+});
+test('a one card reading can be played again', () => {
+  upTo('Love', 'One card');
+  fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]); wait();
+  tap('Turn all the cards'); wait(); tap('Show over'); wait();
+  tap('Play all again'); wait();
+  expect(screen.getByRole('status').textContent).toBe('Card 1 of 1');
+  tap('Show over'); wait();
+  expect(screen.getByRole('button', { name: 'Play all again' })).toBeTruthy();
 });

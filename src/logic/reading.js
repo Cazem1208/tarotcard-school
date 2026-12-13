@@ -15,7 +15,7 @@ export const SPREADS = [
   spread('time', 'Past, present, future', 'Three cards that tell how something is moving.', [['Past', 'What led here'], ['Present', 'Where things stand'], ['Future', 'Where this is heading']]),
   spread('advice', 'Situation, obstacle, advice', 'Three cards for when you want to know what to do.', [['Situation', 'What is going on'], ['Obstacle', 'What makes it hard'], ['Advice', 'What may help']]),
   spread('relationship', 'You, them, between you', 'Three cards about two people.', [['You', 'What you bring'], ['Them', 'What they bring'], ['Between you', 'What you make together']]),
-  spread('yesno', 'Yes or no', 'One card. Upright means yes, upside down means no.', [['The answer', 'Which way it leans']]),
+  spread('yesno', 'Yes or no', 'One card. Upright means yes, reversed means no.', [['The answer', 'Which way it leans']]),
   spread('celtic', 'Celtic Cross', 'Ten cards, the famous big spread. Best once you know the cards.', [
     ['The present', 'The heart of the matter'], ['The challenge', 'What crosses you'], ['The root', 'What lies underneath'], ['The recent past', 'What is passing'],
     ['The aim', 'What you reach for'], ['The near future', 'What comes next'], ['You', 'How you stand in this'], ['Around you', 'People and surroundings'],

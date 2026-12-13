@@ -24,3 +24,11 @@ test('a long description is capped to the screen and can scroll', () => {
   expect(b.text.height).toBeLessThanOrEqual(H + .5);
   expect(b.text.maxHeight * b.text.scale).toBeCloseTo(H);
 });
+// the book is as tall as its words plus its margins, up to the room it is given
+test.each([[1100, 507], [1640, 956], [1186, 644], [844, 526]])('a long page stays inside a %i by %i stage', (w, h) => {
+  for (const words of [300, 560, 700, 1400]) for (const focus of [null, 'text', 'card']) {
+    const { text } = layout(focus, w, h, words);
+    const drawn = Math.min(words + 44, text.maxHeight) * text.scale;
+    expect(text.y + drawn).toBeLessThanOrEqual(h + .5);
+  }
+});

@@ -130,3 +130,11 @@ Candles replaced by hanging paper star lanterns. A music-box tune plays on the h
 ## Change: playtest notes
 
 Previous and Next stay pinned to the foot of the book. The 1909 original is always shown upright; a reversed card is marked "reversed" under its position and in the book. The summon starts 1.2 seconds after the tap (was 2.3).
+
+## Changes after the bug sweep
+
+- No card picture is ever shown upside down, on the table or in lessons. A reversed card carries a "reversed" label and keeps its reversed meaning.
+- "Turn all the cards" always starts from the first card again, even if it is already showing.
+- The description book is placed by its real height, so it never runs past the screen.
+- Hovering lifts a card's picture, not the area under the pointer, so it cannot flicker.
+- `python3 scripts/bugs.py` (with the dev server running) checks the problems that unit tests cannot see.

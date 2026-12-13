@@ -1,6 +1,7 @@
 // Where the three panels of a card page sit. Each is drawn at its design size, then scaled as a whole.
 export const DESIGN = { original: [240, 470], card: [400, 668], text: [480, 560] };
 const GAP = 26, ORDER = ['original', 'card', 'text'];
+const MARGINS = 44; // the book's top and bottom padding, around its words
 // share of the screen width each panel takes, for each thing that can be expanded
 const SHARE = {
   rest: { original: .15, card: .30, text: .36 },
@@ -24,6 +25,8 @@ export function layout(focus, width, height, textHeight = DESIGN.text[1]) {
   }
   let x = (width - total()) / 2;
   return Object.fromEntries(sizes.map(({ key, w, h, scale }) => {
+    // the book grows with its words until it fills the stage, so centre the height it will really have
+    if (key === 'text') h = Math.min(Math.max(textHeight + MARGINS, 320), height / scale);
     const box = { x, y: Math.max(0, (height - h * scale) / 2), scale, width: w * scale, height: h * scale, maxHeight: height / scale };
     x += w * scale + GAP;
     return [key, box];

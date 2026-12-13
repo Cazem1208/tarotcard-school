@@ -26,7 +26,7 @@ with sync_playwright() as p:
             if name == 'card':
                 pieces = ['.summon canvas', '.controls button >> nth=0', '.controls button >> nth=4']
                 if w >= 900: pieces += ['.reference img', 'article h1']
-                for focus, sel in [(None, None), ('original', '.reference button'), ('text', 'article h1'), ('card', 'canvas')]:
+                for focus, sel in [(None, None), ('original', '.reference button'), ('text', 'article h1'), ('card', '.summon canvas')]:
                     if sel: pg.locator(sel).click(); pg.wait_for_timeout(700)
                     if w < 900: continue
                     for piece in pieces:

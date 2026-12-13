@@ -29,6 +29,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
   const [mixing, setMixing] = useState(0); // counts shuffles, so each one animates
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(false); // turning the cards one after another
+  const [run, setRun] = useState(0); // counts those turns, so each one plays from the start
   const stage = useRef(null), told = useRef(null);
 
   const muted = save.settings.mute;
@@ -39,6 +40,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
     sound.current = createSound();
     sound.current.load(MUSIC);
     const waiting = timers.current;
+    if (kept.step && kept.step !== 'topic') music();
     return () => { waiting.forEach(clearTimeout); clearInterval(clock.current); clock.current = null; sound.current.dispose(); };
   }, []);
   
@@ -82,7 +84,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
     setLooking(i);
   }
   const turn = i => { setAuto(false); show(i); };
-  const turnAll = () => { setAuto(true); show(0); };
+  const turnAll = () => { setRun(n => n + 1); setAuto(true); show(0); };
   function finished() {
     if (!auto) return;
     if (looking < needed - 1) show(looking + 1);
@@ -134,7 +136,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
           <div className="spreads">
             {spreadsFor(topic.key).map(s => <button key={s.key} type="button" aria-pressed={chosen.key === s.key} onClick={() => setSpreadKey(s.key)}><strong>{s.name}</strong><span>{s.about}</span></button>)}
           </div>
-          <label className="check"><input type="checkbox" checked={reversals || chosen.key === 'yesno'} disabled={chosen.key === 'yesno'} onChange={e => setReversals(e.target.checked)} /> Use reversed (upside-down) cards</label>
+          <label className="check"><input type="checkbox" checked={reversals || chosen.key === 'yesno'} disabled={chosen.key === 'yesno'} onChange={e => setReversals(e.target.checked)} /> Use reversed cards, which change the meaning</label>
           <button type="button" className="primary" onClick={mix}>Shuffle the deck</button>
           </div>
         </section>
@@ -169,15 +171,15 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
               {chosen.positions.map((p, i) => (
                 <li key={p.title} className={`p${i}`}>
                   {i >= taken.length ? <span className="empty">{i + 1}</span> : (
-                    <button type="button" className={`draw-in${turned.includes(i) ? ' up' : ''}`} aria-label={turned.includes(i) ? `${p.title}: ${CARDS[drawn[i].id].name}` : `Turn over ${p.title}`}
+                    <button type="button" className={`draw-in${turned.includes(i) ? ' up' : ''}`} aria-label={turned.includes(i) ? `${p.title}: ${CARDS[drawn[i].id].name}${drawn[i].reversed ? ', reversed' : ''}` : `Turn over ${p.title}`}
                       aria-pressed={looking === i} disabled={step !== 'read'} onClick={() => turn(i)}>
                       <span className="flip">
                         <span className="under"><Back /></span>
-                        <span className="over">{turned.includes(i) && <Face id={drawn[i].id} className={drawn[i].reversed ? 'turned' : undefined} />}</span>
+                        <span className="over">{turned.includes(i) && <><Face id={drawn[i].id} />{drawn[i].reversed && <span className="rev">reversed</span>}</>}</span>
                       </span>
                     </button>
                   )}
-                  <span className="where">{p.title}{turned.includes(i) && drawn[i].reversed && <small>reversed</small>}</span>
+                  <span className="where">{p.title}</span>
                 </li>
               ))}
             </ol>
@@ -211,12 +213,12 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
 
           {shown && (
             <div className="stage" ref={stage}>
-              <CardPage key={looking} id={shown.id} save={save} onSave={onSave} reading={{
+              <CardPage key={`${looking}-${run}`} id={shown.id} save={save} onSave={onSave} reading={{
                 room, turned: shown.reversed, onFinished: finished,
                 above: <p className="asks">{`${place.title}: ${place.asks.toLowerCase()}`}</p>,
                 says: (
                   <div className="for-you">
-                    {shown.reversed && <p className="upside">This card landed upside down (reversed).</p>}
+                    {shown.reversed && <p className="upside">This card came up reversed.</p>}
                     {chosen.key === 'yesno' && <p className="verdict">{answer(shown)}</p>}
                     <h3>In your reading</h3>
                     {shown.reversed && <p className="keywords">{says.keywords.join(', ')}</p>}

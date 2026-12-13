@@ -15,7 +15,6 @@ export function Lesson({ id, save, onSave, rng = Math.random }) {
   // on a short screen the result and Next would otherwise sit below the fold
   useEffect(() => { if (picked !== null) after.current?.scrollIntoView?.({ block: 'nearest' }); }, [picked]);
   const side = card => (lesson.reversed ? card.reversed : card);
-  const turned = lesson.reversed ? 'turned' : undefined;
 
   const begin = () => { setQuiz(buildQuiz(id, rng)); setAt(0); setPicked(null); setRight(0); };
 
@@ -32,8 +31,8 @@ export function Lesson({ id, save, onSave, rng = Math.random }) {
         const card = CARDS[cardId];
         return (
           <section key={cardId} className="learn">
-            <img className={turned} src={faceUrl(cardId)} alt="" />
-            <Original cardId={cardId} turned={lesson.reversed} />
+            <img src={faceUrl(cardId)} alt="" />
+            <Original cardId={cardId} />
             <div>
               <h2>{`${card.numeral} ${card.name}`}</h2>
               <p className="keywords">{side(card).keywords.join(', ')}</p>
@@ -51,7 +50,7 @@ export function Lesson({ id, save, onSave, rng = Math.random }) {
   if (at === quiz.length) return (
     <main className="lesson result">
       <h1>{`${right} of ${quiz.length}`}</h1>
-      <p>{passed(right) ? 'Passed. The next lesson is open.' : 'You need 4 to pass. Have another go.'}</p>
+      <p>{!passed(right) ? 'You need 4 to pass. Have another go.' : id + 1 < LESSONS.length ? 'Passed. The next lesson is open.' : 'Passed. That was the last lesson on the road.'}</p>
       {!passed(right) && <button type="button" className="primary" onClick={begin}>Try again</button>}
       {passed(right) && id + 1 < LESSONS.length && <a className="primary" href={`#/lesson/${id + 1}`}>Next lesson</a>}
       <a href="#/lessons">All lessons</a>
@@ -64,7 +63,7 @@ export function Lesson({ id, save, onSave, rng = Math.random }) {
     <main className="lesson quiz">
       <p>{`Question ${at + 1} of ${quiz.length}`}</p>
       <div className="question" data-testid="question" data-card-id={q.cardId}>
-        {q.kind === 'picture' && <><h1>{`Which card is this${way}?`}</h1><img className={turned} src={faceUrl(q.cardId)} alt="Card picture" /></>}
+        {q.kind === 'picture' && <><h1>Which card is this?</h1><img src={faceUrl(q.cardId)} alt="Card picture" /></>}
         {q.kind === 'keywords' && <><h1>{`Which card means this${way}?`}</h1><p className="clue">{side(card).keywords.join(', ')}</p></>}
         {q.kind === 'short' && <><h1>{`Which card means this${way}?`}</h1><p className="clue">{side(card).short}</p></>}
       </div>

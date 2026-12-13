@@ -58,6 +58,10 @@ button:disabled { cursor: default; opacity: .55; }
 .fan a { display: block; padding: 7px; background: var(--paper); border-radius: 10px; box-shadow: 0 14px 24px rgba(0, 0, 0, .55); transition: translate .25s ease, box-shadow .25s ease; }
 .fan a:hover, .fan a:focus-visible { translate: 0 -26px; box-shadow: 0 30px 34px rgba(0, 0, 0, .5), 0 0 34px rgba(255, 214, 120, .6); }
 .fan img, .thumbs img { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: 5px; background: #2b2455; }
+/* a lifted card still reaches down to where the pointer was, so it cannot flicker under it */
+.fan a:hover::before, .fan a:focus-visible::before, .library li a:hover::before { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 32px; }
+.library li a, .lessons li > a { position: relative; }
+.lessons li > a:hover::after { content: ''; position: absolute; top: 0; bottom: 0; right: 100%; width: 8px; }
 @keyframes deal { from { opacity: 0; transform: translateY(60px) scale(.9); } }
 .things { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); justify-content: center; gap: clamp(14px, 6vw, 110px); position: relative; }
 .thing { display: flex; flex-direction: column; align-items: center; color: var(--cream); text-decoration: none; }
@@ -80,7 +84,7 @@ button:disabled { cursor: default; opacity: .55; }
 .lanterns svg { display: block; width: 100%; position: relative; filter: drop-shadow(0 0 14px rgba(255, 205, 100, .8)) drop-shadow(0 0 44px rgba(255, 180, 80, .4)); animation: breathe 4s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
 @keyframes breathe { 50% { filter: drop-shadow(0 0 22px rgba(255, 215, 120, 1)) drop-shadow(0 0 70px rgba(255, 180, 80, .55)); } }
-.music { position: absolute; right: 16px; bottom: 8px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; z-index: 40; }
+.music { position: absolute; right: 16px; bottom: 6px; display: flex; align-items: center; gap: 10px; z-index: 40; }
 .music button { padding: 5px 14px; font-size: .85rem; }
 .music p { margin: 0; order: -1; font-size: .85rem; color: var(--moon); animation: twinkle 2.4s ease-in-out infinite; }
 .stardust { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
@@ -120,7 +124,7 @@ select, input[type="text"] { font: inherit; border-radius: 10px; border: 2px sol
     linear-gradient(#3d7564, #3d7564) right 274px / 12px 52px no-repeat,
     linear-gradient(90deg, #a8946c, var(--paper) 30px);
 }
-.book::before { content: ''; position: absolute; top: 0; right: 34px; width: 24px; height: 62px; background: #8a2f3f; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.book::before { content: ''; position: absolute; top: 0; right: 9px; width: 24px; height: 62px; background: #8a2f3f; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
 .book a { color: var(--wine); }
 .book h1, .book h2 { color: var(--wine); }
 
@@ -213,6 +217,7 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 .learn > img { width: 100%; border: 5px solid var(--paper); border-radius: 8px; box-shadow: var(--lift); }
 .learn h2 { margin-top: 0; color: var(--moon); }
 .learn .keywords { color: var(--gold); }
+.learn .journey { color: #cfc6e8; }
 .quiz { text-align: center; }
 .quiz h1 { font-size: 1.6rem; }
 .question img { display: block; margin: 0 auto; height: min(38vh, 340px); aspect-ratio: 2 / 3; border: 7px solid var(--paper); border-radius: 10px; box-shadow: var(--lift), 0 0 44px rgba(255, 214, 120, .35); }
@@ -224,7 +229,6 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 .after p { margin: 8px 0; }
 .result { text-align: center; }
 .result a { margin: 10px; }
-.turned { transform: rotate(180deg); }
 
 /* ---- ask the stars ---- */
 .reading header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -293,8 +297,10 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 .pick { text-align: center; }
 .pick p { font: 1.3rem var(--title); color: var(--moon); margin: 8px 0 0; }
 .hand { position: relative; height: 210px; }
-.hand button { position: absolute; left: 50%; top: 34px; width: 92px; margin-left: -46px; padding: 0; background: none; border: 0; border-radius: 7px; box-shadow: none; transform-origin: 50% 320%; rotate: calc(var(--i) * 3deg); translate: calc(var(--i) * min(34px, 4.6vw - 24px)) 0; transition: top .18s ease; animation: deal .5s ease backwards; animation-delay: calc((var(--i) + 11) * 30ms); filter: drop-shadow(-4px 4px 4px rgba(0, 0, 0, .5)); }
-.hand button:hover:not(:disabled), .hand button:focus-visible { top: 8px; translate: calc(var(--i) * min(34px, 4.6vw - 24px)) 0; }
+.hand button { position: absolute; left: 50%; top: 34px; width: 92px; margin-left: -46px; padding: 0; background: none; border: 0; border-radius: 7px; box-shadow: none; transform-origin: 50% 320%; rotate: calc(var(--i) * 3deg); translate: calc(var(--i) * min(34px, 4.6vw - 24px)) 0; animation: deal .5s ease backwards; animation-delay: calc((var(--i) + 11) * 30ms); filter: drop-shadow(-4px 4px 4px rgba(0, 0, 0, .5)); }
+.hand button .back { transition: translate .18s ease; }
+.hand button:hover .back, .hand button:focus-visible .back { translate: 0 -26px; }
+.hand button:hover:not(:disabled), .hand button:focus-visible { translate: calc(var(--i) * min(34px, 4.6vw - 24px)) 0; }
 .hand button:active:not(:disabled) { translate: calc(var(--i) * min(34px, 4.6vw - 24px)) 0; }
 .pages { max-height: calc(100vh - 150px); overflow-y: auto; }
 .pages h2 { font: 600 2.1rem/1.05 var(--gothic); margin: 6px 0 2px; }
@@ -308,12 +314,13 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 .reading.open .board { display: flex; align-items: flex-start; justify-content: center; gap: 8px; min-height: 0; margin-top: 8px; }
 .open .rail { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100px; }
 .reading.open .spot.spot { display: flex; flex-direction: column; gap: 10px; margin: 0; --w: clamp(52px, 9vh, 92px); }
-.where small { display: block; font: italic .72rem var(--page); opacity: .85; }
+.rev { position: absolute; left: 50%; bottom: 8%; translate: -50% 0; padding: 0 6px; border-radius: 8px; background: var(--wine); color: var(--cream); font: italic .72rem/1.5 var(--page); white-space: nowrap; box-shadow: 0 0 0 1px var(--paper); }
+.spot.celtic .rev { font-size: .6rem; padding: 0 3px; }
 .reading.open .spot.spot.celtic { display: grid; grid-template-columns: repeat(2, var(--w)); grid-template-rows: none; gap: 6px 12px; --w: clamp(42px, 7.4vh, 62px); }
 .open .spot.spot.celtic li { grid-area: auto; rotate: none; scale: 1; translate: none; }
 .open .spot.spot.celtic .where { display: none; }
 .open .rail:has(.celtic) { width: 148px; }
-.open .where { font-size: .8rem; margin-top: 5px; }
+.open .where { font-size: .8rem; margin-top: 11px; }
 .run { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
 .run p { margin: 0; font-family: var(--title); color: var(--moon); }
 .run button { padding: 6px 10px; font-size: .8rem; line-height: 1.2; }
@@ -338,12 +345,16 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
   /* too narrow for a fan: lay the whole deck out in rows, each card easy to tap */
   .hand { height: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; margin-top: 14px; }
   .hand button, .hand button:hover:not(:disabled), .hand button:focus-visible, .hand button:active:not(:disabled) { position: static; width: auto; margin: 0; rotate: none; translate: none; }
+  .hand button:hover .back, .hand button:focus-visible .back { translate: none; }
 }
 @media (max-width: 699px) {
   main { padding: 8px 12px 32px; }
   h1 { font-size: 1.8rem; }
   .top { padding: 0 10px; } .top span { gap: 12px; } .top a { font-size: .9rem; } .top > a { font-size: 1rem; white-space: nowrap; } .top span a { white-space: nowrap; }
-  .table { height: 270px; } .fan { --w: 92px; }
+  .table { height: 270px; } .fan { --w: 84px; }
+  .fan li { translate: calc(-50% + var(--k) * var(--w) * .36) calc(var(--k) * var(--k) * 7px); rotate: calc(var(--k) * 6deg); }
+  .music { position: static; justify-content: center; margin-top: 12px; }
+  .book::before { right: 3px; width: 20px; }
   .things { grid-template-columns: 1fr; gap: 24px; }
   .later { flex-direction: column; gap: 2px; }
   .library ul { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
