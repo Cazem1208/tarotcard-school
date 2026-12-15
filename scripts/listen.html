@@ -11,11 +11,11 @@
     const rate = 32000, ac = new OfflineAudioContext(2, rate * seconds, rate);
     const out = ac.createGain(); out.gain.value = LOUDNESS;
     const kit = createKit(ac, out);
-    // what the player itself plays: the flip, then the chime as the card shows; the summon starts at 1.2 s
+    // what the player itself plays: the flip, then the chime as the card shows; the summon starts at 1.5 s
     SFX.flip(kit, 0); SFX.reveal(kit, .7);
-    for (const e of due(SCORES[id], 0, seconds - 1.2)) {
-      if (e.voice) VOICES[e.voice](kit, e.midi, 1.2 + e.at, e.dur, e.vel);
-      else SFX[e.sfx](kit, 1.2 + e.at, e.arg);
+    for (const e of due(SCORES[id], 0, seconds - 1.5)) {
+      if (e.voice) VOICES[e.voice](kit, e.midi, 1.5 + e.at, e.dur, e.vel);
+      else SFX[e.sfx](kit, 1.5 + e.at, e.arg);
     }
     const audio = await ac.startRendering();
     const left = audio.getChannelData(0), right = audio.getChannelData(1);

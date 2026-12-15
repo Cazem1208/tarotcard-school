@@ -138,3 +138,7 @@ Previous and Next stay pinned to the foot of the book. The 1909 original is alwa
 - The description book is placed by its real height, so it never runs past the screen.
 - Hovering lifts a card's picture, not the area under the pointer, so it cannot flicker.
 - `python3 scripts/bugs.py` (with the dev server running) checks the problems that unit tests cannot see.
+
+## Summon snap
+
+After the flip (0.7s) the card trembles faintly, growing for 0.8s, then snaps at 1.5s: a hard jolt, a quick pop, a flash, a ring of light and paper scraps. No extra sound. "Less shaking" removes the shake, pop, flash and scraps. Tuning constants are at the top of `src/summon/player.js` (`ACT`, `TREMBLE`, `SNAP`).

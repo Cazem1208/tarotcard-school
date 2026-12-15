@@ -1,8 +1,10 @@
 // Runs one card's show: back, flip, hold, the card's own act, name banner.
 import { W, H, clamp, dusk, banner, drawCard } from './paper';
 
-const FLIP = 0.7, ACT = 1.2, PLAIN_BANNER = 0.4, STALE = 0.25;
-const JOLT = 0.6, REACH = 7; // the shake as a scene bursts out: how long, and how far in pixels
+const FLIP = 0.7, ACT = 1.5, PLAIN_BANNER = 0.4, STALE = 0.25;
+// Between the flip and the burst the card trembles, faintly at first. Then it snaps.
+const TREMBLE = 3.5, SNAP = 16, SNAP_TIME = 0.6, POP = 0.08; // in pixels, seconds and a share of its size
+const SCRAPS = ['#fff3c4', '#e8b844', '#f4ecd8', '#c9506a'];
 
 // Events that are due now. Ones missed by more than a moment are dropped so sounds never pile up.
 export function dueEvents(events, fired, u) {
@@ -55,15 +57,45 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
   };
 
   // The whole card moves on the page, not the picture inside it, so no bare edges show.
-  function jolt(u) {
+  function jolt(t) {
     if (!canvas.style) return;
-    const left = summon && !gentle && u >= 0 && u < JOLT ? 1 - u / JOLT : 0;
-    canvas.style.translate = left ? `${(Math.sin(u * 70 + 1) * REACH * left).toFixed(1)}px ${(Math.sin(u * 93) * REACH * .6 * left).toFixed(1)}px` : '';
+    const live = summon && !gentle && t >= FLIP && t < ACT + SNAP_TIME;
+    if (!live) { canvas.style.translate = ''; canvas.style.rotate = ''; canvas.style.scale = ''; return; }
+    let reach, grow = 1;
+    if (t < ACT) { const k = (t - FLIP) / (ACT - FLIP); reach = 0.5 + (TREMBLE - 0.5) * k * k; grow = 1 + 0.035 * k * k; }
+    else {
+      const u = t - ACT, fade = (1 - u / SNAP_TIME) ** 2;
+      reach = SNAP * fade;
+      grow = 1 + POP * (u < 0.07 ? u / 0.07 : Math.max(0, 1 - (u - 0.07) / 0.35) ** 2);
+    }
+    canvas.style.translate = `${(Math.sin(t * 91) * reach).toFixed(1)}px ${(Math.sin(t * 117 + 2) * reach * 0.7).toFixed(1)}px`;
+    canvas.style.rotate = `${(Math.sin(t * 73) * reach * 0.12).toFixed(2)}deg`;
+    canvas.style.scale = String(grow.toFixed(3));
+  }
+
+  // The burst itself: a flash, a ring of light and torn paper thrown outwards.
+  function burst(u) {
+    if (gentle || u >= 1.1) return;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    if (u < 0.28) { g.fillStyle = `rgba(255,251,232,${0.7 * (1 - u / 0.28)})`; g.fillRect(0, 0, W, H); }
+    const q = u / 0.55;
+    if (q < 1) {
+      g.globalAlpha = 1 - q; g.strokeStyle = '#fff3c4'; g.lineWidth = 18 * (1 - q) + 2;
+      g.beginPath(); g.ellipse(W / 2, H / 2, 200 + q * 220, 310 + q * 300, 0, 0, 6.283); g.stroke();
+    }
+    const go = 1 - Math.exp(-u * 4), life = 1 - u / 1.1;
+    for (let i = 0; i < 60; i++) {
+      const a = i * 2.4, v = 0.5 + ((i * 37) % 10) / 10, size = 8 + ((i * 53) % 9);
+      g.globalAlpha = life; g.fillStyle = SCRAPS[i % 4];
+      g.save(); g.translate(W / 2 + Math.cos(a) * (230 + go * 230 * v), H / 2 + Math.sin(a) * (350 + go * 260 * v) + u * u * 200); g.rotate(a + u * (1 + i % 7));
+      g.fillRect(-size / 2, -size / 4, size, size / 2); g.restore();
+    }
+    g.restore();
   }
 
   function render() {
     const t = start === null ? -1 : seconds();
-    jolt(t - ACT);
+    jolt(t);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H);
     if (!summon || t < ACT) {
       dusk(g, '#2b2455', '#0d0a1c');
@@ -74,6 +106,7 @@ export function createPlayer(canvas, { card, summon, face, settings, sound,
       const u = t - ACT;
       summon.draw(g, u, fx);
       g.setTransform(1, 0, 0, 1, 0, 0);
+      burst(u);
       if (u > summon.bannerAt) banner(g, u - summon.bannerAt, card.name, card.keywords);
     }
   }

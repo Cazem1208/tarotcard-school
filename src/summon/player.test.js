@@ -29,8 +29,8 @@ test('late events are dropped, not stacked', () => {
   expect(dueEvents(ev, fired, 3.1)).toEqual([ev[2]]);
   expect(dueEvents(ev, fired, 3.2)).toEqual([]);
 });
-test('the summon starts a little over a second after the tap', () => {
-  p.play(); step(1100); expect(p.phase()).toBe('flip');
+test('the summon bursts out 1.5 seconds after the tap', () => {
+  p.play(); step(1400); expect(p.phase()).toBe('flip');
   step(200); expect(p.phase()).toBe('act');
 });
 test('goes back, flip, act, done, with each sound once', () => {
@@ -108,8 +108,8 @@ test('nothing is redrawn while the card is scrolled out of sight', () => {
   expect(pending.size).toBe(0);
 });
 test('the soundtrack follows the summon clock', () => {
-  p.play(); step(1000);
-  expect(sound.advance).not.toHaveBeenCalled(); // the card is still turning
+  p.play(); step(1300);
+  expect(sound.advance).not.toHaveBeenCalled(); // the card is still turning and trembling
   step(1200);
   expect(sound.advance.mock.calls.at(-1)[0]).toBeCloseTo(1, 1);
 });
@@ -122,7 +122,7 @@ test('skipping starts the music at the finished picture', () => {
 test('says when the show is over, once, after a short breath', () => {
   const onFinished = vi.fn();
   p = make({ onFinished, hold: 1 });
-  p.play(); step(3700 + 500); expect(onFinished).not.toHaveBeenCalled();
+  p.play(); step(4000 + 500); expect(onFinished).not.toHaveBeenCalled();
   step(700); expect(onFinished).toHaveBeenCalledTimes(1);
   step(3000); expect(onFinished).toHaveBeenCalledTimes(1);
 });
@@ -152,35 +152,51 @@ const shaken = (extra = {}) => {
 };
 const size = v => (v ? Math.hypot(...v.split(' ').map(parseFloat)) : 0);
 
-test('the card shakes a little as the summon bursts out, then settles', () => {
+test('the card trembles after it turns over, then snaps hard and settles', () => {
   const { player, offsets } = shaken();
   player.play();
-  expect(offsets(1150).every(v => !v)).toBe(true); // still while it turns over
-  const burst = offsets(500).map(size);
-  expect(Math.max(...burst)).toBeGreaterThan(3);
-  expect(Math.max(...burst)).toBeLessThan(12);
-  expect(new Set(burst).size).toBeGreaterThan(5); // it moves, not just shifts
-  expect(offsets(800).at(-1)).toBe('');
+  expect(offsets(650).every(v => !v)).toBe(true); // still while it turns over
+  const tremble = offsets(750).map(size);           // 0.7s to 1.4s: faint and building
+  expect(Math.max(...tremble)).toBeGreaterThan(1);
+  expect(Math.max(...tremble)).toBeLessThan(5);
+  expect(Math.max(...tremble.slice(-12))).toBeGreaterThan(Math.max(...tremble.slice(0, 12)));
+  const burst = offsets(450).map(size);             // the burst itself
+  expect(Math.max(...burst)).toBeGreaterThan(10);
+  expect(Math.max(...burst)).toBeLessThan(20);
+  expect(offsets(900).at(-1)).toBe('');
 });
 test('it shakes again on replay', () => {
   const { player, offsets } = shaken();
-  player.play(); offsets(2500);
+  player.play(); offsets(3000);
   player.play();
-  expect(Math.max(...offsets(1700).map(size))).toBeGreaterThan(3);
+  expect(Math.max(...offsets(1900).map(size))).toBeGreaterThan(10);
 });
 test('less shaking means no shake, even if chosen part way through', () => {
   const calm = shaken({ settings: { mute: false, lessShake: true } });
   calm.player.play();
-  expect(calm.offsets(2200).every(v => !v)).toBe(true);
+  expect(calm.offsets(2500).every(v => !v)).toBe(true);
   const { canvas, player, offsets } = shaken();
-  player.play(); offsets(1300);
+  player.play(); offsets(1700);
   player.setSettings({ mute: false, lessShake: true }); offsets(32);
   expect(canvas.style.translate).toBe('');
 });
 test('pausing or skipping never leaves the card sitting off centre', () => {
   const { canvas, player, offsets } = shaken();
-  player.play(); offsets(1300);
+  player.play(); offsets(1700);
   player.pause(); expect(canvas.style.translate).toBe('');
   player.resume(); offsets(32);
   player.skip(); expect(canvas.style.translate).toBe('');
+});
+
+test('the burst flashes and throws a ring and paper scraps, only once the card has burst', () => {
+  const ctx = fakeCtx(); const seen = [];
+  const spy = new Proxy(ctx, { get: (t, k) => typeof t[k] === 'function' ? (...a) => { seen.push(String(k)); return t[k](...a); } : t[k] });
+  const player = createPlayer({ getContext: () => spy, style: { translate: '' } }, {
+    card: { id: 1, numeral: 'I', name: 'The Magician', keywords: ['a', 'b', 'c'] },
+    summon: summon(), face: {}, settings: { mute: false, lessShake: false }, sound, now: () => time, raf, caf,
+  });
+  seen.length = 0; player.play(); step(1400);
+  expect(seen).not.toContain('ellipse');
+  seen.length = 0; step(250);
+  expect(seen).toContain('ellipse');
 });
