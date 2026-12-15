@@ -24,7 +24,7 @@ export function parseRequest(body) {
 
   if (!Array.isArray(messages)) return fail('bad');
   for (const m of messages) {
-    if (!m || typeof m !== 'object' || !['user', 'assistant'].includes(m.role) || !text(m.content, LIMITS.chars)) return fail('bad');
+    if (!m || typeof m !== 'object' || !['user', 'assistant'].includes(m.role) || !text(m.content, m.role === 'user' ? LIMITS.chars : LIMITS.replyChars)) return fail('bad');
   }
   const kept = messages.slice(-LIMITS.keep).map(({ role, content }) => ({ role, content }));
   if (kept.length && kept.at(-1).role !== 'user') return fail('bad');

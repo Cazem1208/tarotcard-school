@@ -5,7 +5,7 @@ import { buildSystem, withOpening } from './prompt.js';
 import { askChain } from './providers.js';
 import { left, spend } from './limit.js';
 
-const MAX_BODY = 20000;
+const MAX_BODY = 40000;
 
 export async function handle(request, env, fetchImpl = fetch) {
   const origin = request.headers.get('Origin');

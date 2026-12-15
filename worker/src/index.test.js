@@ -55,12 +55,18 @@ describe('handle', () => {
   });
 
   it('rejects a bad body with 400 and no provider call', async () => {
-    for (const bad of ['not json', '{}', JSON.stringify({ ...good(), messages: [{ role: 'system', content: 'x' }] }), 'x'.repeat(30000)]) {
+    for (const bad of ['not json', '{}', JSON.stringify({ ...good(), messages: [{ role: 'system', content: 'x' }] }), 'x'.repeat(50000)]) {
       const f = fake(groqOk('no'));
       const res = await handle(req(bad), env(), f);
       expect(res.status).toBe(400);
       expect(f.calls).toHaveLength(0);
     }
+  });
+
+  it('accepts a follow-up that carries the AI reading it is about', async () => {
+    const f = fake(groqOk('more'));
+    const res = await handle(req(good([{ role: 'assistant', content: 'a'.repeat(3000) }, { role: 'user', content: 'why?' }])), env(), f);
+    expect(res.status).toBe(200);
   });
 
   it('rejects an origin that is not allowed with 403', async () => {

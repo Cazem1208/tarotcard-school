@@ -21,6 +21,13 @@ describe('parseRequest', () => {
     expect(parseRequest(body({ messages: [{ role: 'user', content: 'a'.repeat(601) }] })).ok).toBe(false);
   });
 
+  it('accepts a long AI reading earlier in the conversation but not a long message from her', () => {
+    const long = 'a'.repeat(2500);
+    const ok = parseRequest(body({ messages: [{ role: 'assistant', content: long }, { role: 'user', content: 'why?' }] }));
+    expect(ok.ok).toBe(true);
+    expect(parseRequest(body({ messages: [{ role: 'assistant', content: 'a'.repeat(3501) }, { role: 'user', content: 'why?' }] })).ok).toBe(false);
+  });
+
   it('rejects more than 10 cards', () => {
     expect(parseRequest(body({ reading: reading({ cards: Array.from({ length: 11 }, () => card()) }) })).ok).toBe(false);
   });
