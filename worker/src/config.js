@@ -5,5 +5,5 @@ export const LIMITS = { perDay: 15, keep: 8, chars: 600, cards: 10, maxTokens: 7
 export const CHAIN = [
   { kind: 'groq', model: 'openai/gpt-oss-120b' },
   { kind: 'groq', model: 'openai/gpt-oss-20b' },
-  { kind: 'gemini', model: 'gemini-flash-latest' },
+  { kind: 'gemini', model: 'gemini-3.5-flash-lite' },
 ];
