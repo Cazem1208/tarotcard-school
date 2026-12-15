@@ -6,6 +6,9 @@ import { part } from '../summon/audio/score';
 import { Face } from '../components/Face';
 import { Back } from '../components/Back';
 import { CardPage } from './CardPage';
+import { Chat } from '../components/Chat';
+import { CHAT_URL } from '../config';
+import { readingPayload } from '../logic/chat';
 
 // a slow, quiet tune for the table
 const MUSIC = {
@@ -15,8 +18,9 @@ const MUSIC = {
 };
 
 // `memory` outlives the screen, so a reading is still on the table after looking a card up
-export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
+export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl = CHAT_URL, chatFetch }) {
   const [kept] = useState(() => memory.reading ?? {});
+  const [chatStore] = useState(() => (memory.chat ??= {})); // outlives the screen, like the reading itself
   const [step, setStep] = useState(kept.step ?? 'topic');
   const [topic, setTopic] = useState(kept.topic ?? null);
   const [question, setQuestion] = useState(kept.question ?? '');
@@ -56,6 +60,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
   const needed = chosen.positions.length;
   const drawn = taken.map(i => deck[i]);
   const done = step === 'read' && turned.length === needed;
+  const chatKey = done ? [topic.key, chosen.key, question, ...drawn.map(d => d.id + (d.reversed ? 'r' : ''))].join('|') : '';
   const open = step === 'read' && looking !== null;
   // the table's tune hushes while a card is showing, so only the card is heard
   useEffect(() => { sound.current.setMuted(muted || open); }, [muted, open]);
@@ -238,6 +243,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {} }) {
           {question && <p className="asks">{question}</p>}
           <ul>{story(chosen, drawn).map(line => <li key={line}>{line}</li>)}</ul>
           <p>Look at the cards together. What do they have in common, and which one surprised you?</p>
+          <Chat key={chatKey} reading={readingPayload(topic, question, chosen, drawn)} signature={chatKey} store={chatStore} url={chatUrl} fetchImpl={chatFetch} />
           <p className="note">A reading is a way to think a question through. It does not decide what happens next.</p>
         </section>
       )}

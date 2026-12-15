@@ -376,3 +376,22 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* the chat under a finished reading, written on the same paper as the book */
+.chat { margin-top: 22px; padding-top: 14px; border-top: 1px solid #b9a57e; }
+.chat h2 { margin: 0 0 8px; font-size: 1.35rem; }
+.chat-log { display: grid; gap: 10px; max-height: min(60vh, 520px); overflow-y: auto; padding-right: 4px; }
+.chat .said { margin: 0; padding: 10px 14px; border-radius: 12px; line-height: 1.45; }
+.chat .said p { margin: 0 0 .7em; }
+.chat .said p:last-child { margin-bottom: 0; }
+.chat .stars { background: rgba(255, 250, 235, .55); border: 1px solid #c9b78d; }
+.chat .you { justify-self: end; max-width: 85%; background: var(--wine); color: var(--cream); }
+.chat-wait { margin: 0; font-style: italic; opacity: .75; }
+.chat form { display: flex; gap: 8px; margin-top: 12px; }
+.chat input { flex: 1; min-width: 0; padding: 9px 12px; border: 2px solid #b9a57e; border-radius: 40px; background: rgba(255, 250, 235, .8); color: var(--ink); font: 1rem var(--page); }
+.chat input:focus-visible { outline: 3px solid var(--wine); outline-offset: 1px; }
+.chat-tips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chat-tips button { padding: 6px 12px; font: 600 .85rem Karla, system-ui, sans-serif; background: transparent; color: var(--wine); border: 1.5px solid var(--wine); box-shadow: none; text-align: left; }
+.chat-note { margin: 10px 0 0; }
+.chat-left { margin: 10px 0 0; font-size: .85rem; opacity: .75; }
+@media (max-width: 560px) { .chat form { flex-direction: column; } .chat .you { max-width: 100%; } }

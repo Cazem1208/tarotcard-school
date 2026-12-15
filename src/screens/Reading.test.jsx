@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
 import { vi } from 'vitest';
 import { Reading } from './Reading';
 import { stubCanvas } from '../test/fakeCtx';
@@ -25,8 +25,8 @@ const tap = name => fireEvent.click(screen.getByRole('button', { name }));
 const wait = () => act(() => { vi.advanceTimersByTime(3000); });
 const show = () => render(<Reading save={save} onSave={vi.fn()} rng={() => .99} />);
 
-function upTo(topic, spread) {
-  show();
+function upTo(topic, spread, start = show) {
+  start();
   tap(new RegExp(`^${topic}`));
   if (spread) tap(new RegExp(`^${spread}`));
   tap('Shuffle the deck'); wait();
@@ -146,4 +146,68 @@ test('a one card reading can be played again', () => {
   expect(screen.getByRole('status').textContent).toBe('Card 1 of 1');
   tap('Show over'); wait();
   expect(screen.getByRole('button', { name: 'Play all again' })).toBeTruthy();
+});
+
+describe('the chat under a finished reading', () => {
+  const ok = text => new Response(JSON.stringify({ text, left: 14 }), { status: 200 });
+  const media = window.matchMedia;
+  beforeEach(() => { window.matchMedia = () => ({ matches: true }); }); // calm: answers appear at once
+  afterEach(() => { window.matchMedia = media; });
+  const flush = () => act(async () => { await vi.advanceTimersByTimeAsync(50); });
+  const withChat = (memory, chatFetch) => () => render(<Reading save={save} onSave={vi.fn()} rng={() => .99} memory={memory} chatUrl="https://chat.example/" chatFetch={chatFetch} />);
+  const turnEverything = async () => {
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
+    wait();
+    tap('Turn all the cards'); wait();
+    tap('Show over'); wait(); tap('Show over'); wait();
+    await flush();
+  };
+
+  test('the chat appears under Your reading only after every card is turned', async () => {
+    const chatFetch = vi.fn(async () => ok('Your cards say hello.'));
+    upTo('Love', 'Past, present, future', withChat({}, chatFetch));
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
+    wait();
+    expect(screen.queryByLabelText('Ask about your reading')).toBeNull();
+    expect(chatFetch).not.toHaveBeenCalled();
+    tap('Turn all the cards'); wait();
+    tap('Show over'); wait(); tap('Show over'); wait();
+    await flush();
+    expect(screen.getByLabelText('Ask about your reading')).toBeTruthy();
+    expect(screen.getByText('Your cards say hello.')).toBeTruthy();
+    expect(chatFetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(chatFetch.mock.calls[0][1].body).reading.cards).toHaveLength(3);
+  });
+
+  test('looking a card up and coming back does not send a second reading', async () => {
+    const chatFetch = vi.fn(async () => ok('Your cards say hello.'));
+    const memory = {};
+    upTo('Love', 'Past, present, future', withChat(memory, chatFetch));
+    await turnEverything();
+    expect(chatFetch).toHaveBeenCalledTimes(1);
+    cleanup();
+    withChat(memory, chatFetch)();
+    await flush();
+    expect(screen.getByText('Your cards say hello.')).toBeTruthy();
+    expect(chatFetch).toHaveBeenCalledTimes(1);
+  });
+
+  test('a new reading asks the stars again', async () => {
+    const chatFetch = vi.fn(async () => ok('A reading.'));
+    const memory = {};
+    upTo('Love', 'Past, present, future', withChat(memory, chatFetch));
+    await turnEverything();
+    tap('Start again');
+    tap(/^Love/); tap(/^Past, present, future/);
+    tap('Shuffle the deck'); wait(); tap('Cut the deck'); tap('Pile 1');
+    await turnEverything();
+    expect(chatFetch).toHaveBeenCalledTimes(2);
+  });
+
+  test('without a chat address there is no chat and the written reading stays', async () => {
+    upTo('Love', 'Past, present, future');
+    await turnEverything();
+    expect(screen.queryByLabelText('Ask about your reading')).toBeNull();
+    expect(screen.getByText('Your reading')).toBeTruthy();
+  });
 });
