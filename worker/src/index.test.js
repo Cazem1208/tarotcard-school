@@ -69,6 +69,33 @@ describe('handle', () => {
     expect(res.status).toBe(200);
   });
 
+  it('cuts a reply that is longer than the Worker will accept back, at a sentence end', async () => {
+    const res = await handle(req(good()), env(), fake(groqOk('This is a sentence. '.repeat(400))));
+    const { text } = await res.json();
+    expect(text.length).toBeLessThanOrEqual(LIMITS.replyChars);
+    expect(text.endsWith('.')).toBe(true);
+  });
+
+  it('a long chat still works because the next request carries only what fits', async () => {
+    const long = 'a'.repeat(LIMITS.replyChars);
+    const res = await handle(req(good([{ role: 'assistant', content: long }, { role: 'user', content: 'why?' }])), env(), fake(groqOk('ok')));
+    expect(res.status).toBe(200);
+  });
+
+  it('answers 503 busy with CORS headers when the counter store fails', async () => {
+    const e = env({ LIMITS_KV: { get: async () => { throw new Error('KV down'); }, put: async () => {} } });
+    const res = await handle(req(good()), e, fake(groqOk('x')));
+    expect(res.status).toBe(503);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe(ORIGIN);
+  });
+
+  it('still delivers an answer that was already written if counting it fails', async () => {
+    const kv = { get: async () => null, put: async () => { throw new Error('KV full'); } };
+    const res = await handle(req(good()), env({ LIMITS_KV: kv }), fake(groqOk('written')));
+    expect(res.status).toBe(200);
+    expect((await res.json()).text).toBe('written');
+  });
+
   it('rejects an origin that is not allowed with 403', async () => {
     for (const origin of ['https://evil.example', 'null', null]) {
       const f = fake(groqOk('no'));

@@ -11,6 +11,8 @@ Before you go on, open Groq's **Limits** page and Google's model list. Free limi
 
 In Groq's **Data Controls** you can turn on Zero Data Retention. I recommend it, because her questions are personal.
 
+Gemini is the backup, and it only sees a message when Groq is busy or used up. On Google's free tier, Google may use what is sent to improve its products, and people may review it. If that is not acceptable for her questions, leave out the Gemini key: the chat then uses Groq only and says the stars are quiet when Groq is full.
+
 ## 2. Put the server online (needs Node on your laptop)
 In a terminal, in the `worker` folder of this repo:
 
@@ -31,5 +33,6 @@ Send me the address. I rebuild the game with it and publish. (If you do it yours
 ## What it costs and what it limits
 - Free. If the free allowances run out, the chat says the stars are quiet and the written reading stays.
 - 15 messages a day per visitor. The automatic first reading counts as one.
-- The server only keeps a counter per visitor per day. It does not keep what she writes.
+- The server only keeps a counter per visitor per day, filed under the visitor's internet address for two days. It does not keep what she writes. The AI companies may keep it, as described above.
+- The counter is approximate: two requests at the very same moment can both get through.
 - Only these web addresses may use it: the ones in `ALLOWED_ORIGINS` in `worker/wrangler.toml`.

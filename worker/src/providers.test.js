@@ -66,6 +66,14 @@ describe('askChain', () => {
     expect((await askChain('SYS', msgs, env, f)).text).toBe('real');
   });
 
+  it('gives every provider call a time limit', async () => {
+    const seen = [];
+    const f = async (url, init) => { seen.push(init.signal); return seen.length < 3 ? fail(500) : groqOk('ok'); };
+    await askChain('SYS', msgs, env, f);
+    expect(seen.length).toBe(3);
+    for (const sig of seen) expect(sig).toBeInstanceOf(AbortSignal);
+  });
+
   it('sends max_tokens from LIMITS', async () => {
     const f = fake(groqOk('x'));
     await askChain('SYS', msgs, env, f);

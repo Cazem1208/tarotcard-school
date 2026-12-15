@@ -204,6 +204,17 @@ describe('the chat under a finished reading', () => {
     expect(chatFetch).toHaveBeenCalledTimes(2);
   });
 
+  test('the same cards drawn again are a new reading and ask the stars again', async () => {
+    const chatFetch = vi.fn(async () => ok('A reading.'));
+    upTo('Love', 'Past, present, future', withChat({}, chatFetch));
+    await turnEverything();
+    tap('Start again');
+    tap(/^Love/); tap(/^Past, present, future/);
+    tap('Shuffle the deck'); wait(); tap('Cut the deck'); tap('Pile 2');
+    await turnEverything();
+    expect(chatFetch).toHaveBeenCalledTimes(2);
+  });
+
   test('without a chat address there is no chat and the written reading stays', async () => {
     upTo('Love', 'Past, present, future');
     await turnEverything();

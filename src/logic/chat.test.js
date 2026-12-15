@@ -45,7 +45,20 @@ describe('ask', () => {
   it('429 becomes a limit error', async () => { expect(await kindOf(async () => json(429, { error: 'limit', left: 0 }))).toBe('limit'); });
   it('503 becomes a busy error', async () => { expect(await kindOf(async () => json(503, { error: 'busy' }))).toBe('busy'); });
   it('a network failure becomes an offline error', async () => { expect(await kindOf(async () => { throw new TypeError('Failed to fetch'); })).toBe('offline'); });
-  it('a refused origin becomes an offline error', async () => { expect(await kindOf(async () => json(403, { error: 'origin' }))).toBe('offline'); });
+  it('a refused address becomes its own error', async () => { expect(await kindOf(async () => json(403, { error: 'origin' }))).toBe('refused'); });
+  it('a request that takes too long becomes a busy error', async () => { expect(await kindOf(async () => { throw new DOMException('slow', 'TimeoutError'); })).toBe('busy'); });
+  it('gives the request a time limit', async () => {
+    let signal;
+    await ask('u', reading, [], async (url, init) => { signal = init.signal; return json(200, { text: 'x', left: 1 }); });
+    expect(signal).toBeInstanceOf(AbortSignal);
+  });
+  it('sends only the last 8 messages, so a long chat never grows past what the server accepts', async () => {
+    const many = Array.from({ length: 13 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `m${i}` }));
+    let sent;
+    await ask('u', reading, many, async (url, init) => { sent = JSON.parse(init.body).messages; return json(200, { text: 'x', left: 1 }); });
+    expect(sent).toHaveLength(8);
+    expect(sent.at(-1).content).toBe('m12');
+  });
   it('a non-JSON reply becomes a busy error', async () => { expect(await kindOf(async () => new Response('<html>', { status: 200 }))).toBe('busy'); });
   it('a reply with no text becomes a busy error', async () => { expect(await kindOf(async () => json(200, { left: 3 }))).toBe('busy'); });
 });

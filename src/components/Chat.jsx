@@ -32,7 +32,7 @@ function Said({ text, animate }) {
 }
 
 // `store` outlives the screen, so leaving to look at a card and coming back does not ask the stars again
-export function Chat({ reading, signature, store, url, fetchImpl }) {
+export function Chat({ reading, signature, store, url, fetchImpl, online = typeof location === 'undefined' || /^https?:$/.test(location.protocol) }) {
   const [, rerender] = useReducer(n => n + 1, 0);
   const [draft, setDraft] = useState('');
   const log = useRef(null);
@@ -56,7 +56,7 @@ export function Chat({ reading, signature, store, url, fetchImpl }) {
   }
 
   useEffect(() => {
-    if (!url) return undefined;
+    if (!url || !online) return undefined;
     store.notify = rerender;
     if (!store.inflight && !store.messages.length && !store.error) request([]);
     return () => { store.fresh = -1; /* an answer she has already seen does not type itself out again */ if (store.notify === rerender) store.notify = null; };
@@ -64,6 +64,14 @@ export function Chat({ reading, signature, store, url, fetchImpl }) {
   useEffect(() => { log.current?.scrollTo?.({ top: log.current.scrollHeight }); });
 
   if (!url) return null;
+  if (!online) {
+    return (
+      <section className="chat" aria-label="Ask about your reading">
+        <h2>Talk about your reading</h2>
+        <p className="chat-note">The chat only works in the online version of the game. The written reading above is still yours.</p>
+      </section>
+    );
+  }
   const { messages, error, inflight, left } = store;
   const send = text => {
     const said = text.trim().slice(0, MAX);
@@ -82,6 +90,7 @@ export function Chat({ reading, signature, store, url, fetchImpl }) {
         {inflight && <p className="chat-wait" role="status">{messages.length ? 'Thinking…' : 'Reading your cards…'}</p>}
       </div>
       {error === 'limit' && <p className="chat-note">You have used today's messages. The written reading above is still yours.</p>}
+      {error === 'refused' && <p className="chat-note">The chat is not available from this address. The written reading above is still yours.</p>}
       {(error === 'busy' || error === 'offline') && (
         <p className="chat-note">The stars are quiet right now. Try again in a little while.{' '}
           <button type="button" onClick={() => request(messages)}>Try again</button></p>

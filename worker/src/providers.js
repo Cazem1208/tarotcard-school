@@ -7,7 +7,7 @@ const gemini = model => `https://generativelanguage.googleapis.com/v1beta/models
 async function viaGroq(model, system, messages, key, fetchImpl) {
   const body = { model, messages: [{ role: 'system', content: system }, ...messages], max_tokens: LIMITS.maxTokens };
   if (model.startsWith('openai/gpt-oss')) body.reasoning_effort = 'low'; // so thinking does not eat the reply's allowance
-  const res = await fetchImpl(GROQ, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, body: JSON.stringify(body) });
+  const res = await fetchImpl(GROQ, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(LIMITS.timeoutMs) });
   if (!res.ok) return '';
   return (await res.json())?.choices?.[0]?.message?.content ?? '';
 }
@@ -18,7 +18,7 @@ async function viaGemini(model, system, messages, key, fetchImpl) {
     contents: messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
     generationConfig: { maxOutputTokens: LIMITS.maxTokens * 4 }, // Gemini counts its thinking in this too
   };
-  const res = await fetchImpl(gemini(model), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
+  const res = await fetchImpl(gemini(model), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body), signal: AbortSignal.timeout(LIMITS.timeoutMs) });
   if (!res.ok) return '';
   const parts = (await res.json())?.candidates?.[0]?.content?.parts ?? [];
   return parts.map(p => p.text ?? '').join('');

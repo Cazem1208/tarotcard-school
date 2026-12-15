@@ -31,6 +31,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   const [turned, setTurned] = useState(kept.turned ?? []);
   const [looking, setLooking] = useState(kept.looking ?? null);
   const [mixing, setMixing] = useState(0); // counts shuffles, so each one animates
+  const [round, setRound] = useState(kept.round ?? 0); // counts shuffles, so the same cards drawn again are a new reading
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(false); // turning the cards one after another
   const [run, setRun] = useState(0); // counts those turns, so each one plays from the start
@@ -60,12 +61,12 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   const needed = chosen.positions.length;
   const drawn = taken.map(i => deck[i]);
   const done = step === 'read' && turned.length === needed;
-  const chatKey = done ? [topic.key, chosen.key, question, ...drawn.map(d => d.id + (d.reversed ? 'r' : ''))].join('|') : '';
+  const chatKey = done ? [round, topic.key, chosen.key, question, ...drawn.map(d => d.id + (d.reversed ? 'r' : ''))].join('|') : '';
   const open = step === 'read' && looking !== null;
   // the table's tune hushes while a card is showing, so only the card is heard
   useEffect(() => { sound.current.setMuted(muted || open); }, [muted, open]);
   useEffect(() => { if (open) stage.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); }, [looking, open]);
-  useEffect(() => { memory.reading = { step, topic, question, spreadKey, reversals, deck, taken, turned, looking }; });
+  useEffect(() => { memory.reading = { step, topic, question, spreadKey, reversals, deck, taken, turned, looking, round }; });
   // the last card may have been drawn just as the screen was left
   useEffect(() => { if (step === 'draw' && taken.length === needed) later(700, () => setStep('read')); }, [step, taken.length, needed]);
 
@@ -73,7 +74,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   function mix() {
     music(); hear('shuffle');
     setDeck(shuffle(rng, reversals || chosen.key === 'yesno'));
-    setMixing(n => n + 1); setBusy(true); setStep('shuffle');
+    setMixing(n => n + 1); setRound(n => n + 1); setBusy(true); setStep('shuffle');
     later(1300, () => setBusy(false));
   }
   const cutAt = pile => { hear('flip'); setDeck(d => cut(d, pile)); setStep('draw'); };

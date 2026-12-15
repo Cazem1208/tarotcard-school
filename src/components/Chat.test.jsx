@@ -158,3 +158,23 @@ test('a message from her is cut at 600 characters', async () => {
   await screen.findByText('Fine.');
   expect(bodyOf(f, 1).messages.at(-1).content).toHaveLength(600);
 });
+
+test('from a page opened off the disk it says the chat is not available and asks nothing', () => {
+  const f = fetcher();
+  show(f, { online: false });
+  expect(screen.getByText(/only works in the online version/)).toBeTruthy();
+  expect(screen.queryByLabelText('Your question')).toBeNull();
+  expect(f).not.toHaveBeenCalled();
+});
+
+test('a refused address says so and offers no retry', async () => {
+  show(fetcher(status(403, 'origin')));
+  expect(await screen.findByText(/not available from this address/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+});
+
+test('a request that never answers gives up and offers a retry', async () => {
+  const f = vi.fn(async () => { throw new DOMException('slow', 'TimeoutError'); });
+  show(f);
+  expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
+});

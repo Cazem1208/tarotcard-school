@@ -2,6 +2,9 @@
 import { CARDS } from '../data/cards';
 import { meaning } from './reading';
 
+const KEEP = 8; // the server only reads this many
+const WAIT = 45000;
+
 export class ChatError extends Error {
   constructor(kind) { super(kind); this.kind = kind; }
 }
@@ -22,10 +25,10 @@ export function readingPayload(topic, question, chosen, drawn) {
 export async function ask(url, reading, messages, fetchImpl = fetch) {
   let res;
   try {
-    res = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reading, messages }) });
-  } catch { throw new ChatError('offline'); }
+    res = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reading, messages: messages.slice(-KEEP) }), signal: AbortSignal.timeout(WAIT) });
+  } catch (e) { throw new ChatError(e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'busy' : 'offline'); }
   if (res.status === 429) throw new ChatError('limit');
-  if (res.status === 403) throw new ChatError('offline');
+  if (res.status === 403) throw new ChatError('refused');
   let data = null;
   try { data = await res.json(); } catch { /* handled below */ }
   if (!res.ok || typeof data?.text !== 'string' || !data.text) throw new ChatError('busy');
