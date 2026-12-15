@@ -6,3 +6,5 @@ A tarot game: a card library and lesson path to learn the cards, and Ask the Sta
     npm run dev          # play while developing
     npm test             # run the tests
     npm run standalone   # one file: dist/card-school.html
+
+The AI chat under a finished reading needs a small free server; see `docs/ai-chat-setup.md`. Without it the game works as before and the chat is left out.
