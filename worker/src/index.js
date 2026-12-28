@@ -12,7 +12,7 @@ const MAX_BODY = 40000;
 function fit(text, max) {
   if (text.length <= max) return text;
   const cut = text.slice(0, max);
-  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('.\n'), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('.\n'), cut.lastIndexOf('! '), cut.lastIndexOf('? '), cut.lastIndexOf('。'));
   return end > max * .6 ? cut.slice(0, end + 1) : `${cut.slice(0, max - 1).trimEnd()}…`;
 }
 

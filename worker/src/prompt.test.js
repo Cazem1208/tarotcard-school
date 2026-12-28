@@ -45,6 +45,14 @@ describe('buildSystem', () => {
   });
 });
 
+describe('language', () => {
+  it('asks for Chinese only when the game is in Chinese', () => {
+    expect(buildSystem(reading({ lang: 'zh' }))).toContain('简体中文');
+    expect(buildSystem(reading({ lang: 'en' }))).not.toContain('Chinese');
+    expect(buildSystem(reading())).not.toContain('Chinese');
+  });
+});
+
 describe('withOpening', () => {
   it('asks for the reading when there are no messages', () => {
     expect(withOpening([])).toEqual([{ role: 'user', content: FIRST_MESSAGE }]);

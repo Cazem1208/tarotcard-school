@@ -28,5 +28,5 @@ export function parseRequest(body) {
   }
   const kept = messages.slice(-LIMITS.keep).map(({ role, content }) => ({ role, content }));
   if (kept.length && kept.at(-1).role !== 'user') return fail('bad');
-  return { ok: true, reading: { topic, question, spread, cards: checked }, messages: kept };
+  return { ok: true, reading: { lang: reading.lang === 'zh' ? 'zh' : 'en', topic, question, spread, cards: checked }, messages: kept };
 }
