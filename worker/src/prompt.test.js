@@ -59,6 +59,15 @@ describe('the reading she asks for', () => {
     expect(one).toContain('260 words');
     expect(one).not.toMatch(/fit together/);
   });
+  it('offers guesses about her life as possibilities, and promises nothing', () => {
+    expect(buildSystem(reading())).toMatch(/You do not know her life/);
+    expect(buildSystem(reading())).toMatch(/what it may be asking her, not about what she is doing/);
+    expect(buildSystem(reading())).toMatch(/do not promise a happy ending/);
+  });
+  it('gives its examples in the language of the reading only', () => {
+    expect(buildSystem(reading())).not.toMatch(/[\u4e00-\u9fff]/);
+    expect(buildSystem(reading({ lang: 'zh' }))).toContain('这张牌也许在问你');
+  });
   it('fills in the length for Chinese too', () => {
     expect(buildSystem(reading({ lang: 'zh' }))).toContain('500 characters');
     expect(buildSystem(reading({ lang: 'zh' }))).not.toContain('${');
