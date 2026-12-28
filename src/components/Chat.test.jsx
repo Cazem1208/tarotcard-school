@@ -178,3 +178,11 @@ test('a request that never answers gives up and offers a retry', async () => {
   show(f);
   expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
 });
+
+test('headings, lists and emphasis from the AI read as plain lines', async () => {
+  const f = fetcher(ok('**How they connect**  \nYour past shaped this.\n\n- **Hope** is near\n* Be *gentle* with yourself'));
+  const { container } = show(f);
+  await screen.findByText('• Be gentle with yourself', {}, { timeout: 3000 }); // the reply types itself out
+  const lines = [...container.querySelectorAll('.said.stars p')].map(p => p.textContent);
+  expect(lines).toEqual(['How they connect', 'Your past shaped this.', '• Hope is near', '• Be gentle with yourself']);
+});

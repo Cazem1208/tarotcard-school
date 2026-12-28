@@ -2,7 +2,14 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { ask } from '../logic/chat';
 
 const MAX = 600;
-const clean = text => text.replace(/\*\*|__/g, '').replace(/^#+\s*/gm, '').trim();
+// the AI writes light markdown; the chat shows plain lines
+const clean = text => text
+  .replace(/\*\*|__/g, '')
+  .replace(/^#+\s*/gm, '')
+  .replace(/^[ \t]*[*-][ \t]+/gm, '• ')
+  .replace(/\*(\S(?:[^*\n]*\S)?)\*/g, '$1')
+  .replace(/[ \t]+$/gm, '')
+  .trim();
 const calm = () => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // three questions she might want to ask, built from her own cards
@@ -28,7 +35,7 @@ function Said({ text, animate }) {
     const t = setInterval(() => { at = Math.min(body.length, at + 4); setShown(at); if (at >= body.length) clearInterval(t); }, 20);
     return () => clearInterval(t);
   }, [body]);
-  return body.slice(0, shown).split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>);
+  return body.slice(0, shown).split(/\n+/).map((p, i) => <p key={i}>{p}</p>);
 }
 
 // `store` outlives the screen, so leaving to look at a card and coming back does not ask the stars again
