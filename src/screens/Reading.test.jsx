@@ -162,8 +162,36 @@ describe('the chat under a finished reading', () => {
     tap('Show over'); wait(); tap('Show over'); wait();
     await flush();
   };
+  // the button is offered beside the cards and under the reading; either one starts it
+  const askAI = async () => { fireEvent.click(screen.getAllByRole('button', { name: 'AI reading' })[0]); await flush(); };
 
-  test('the chat appears under Your reading only after every card is turned', async () => {
+  test('right after drawing, the AI button turns every card and answers her question', async () => {
+    const chatFetch = vi.fn(async () => ok('Your cards say hello.')), onSave = vi.fn();
+    upTo('Love', 'Past, present, future', () => render(<Reading save={save} onSave={onSave} rng={() => .99} chatUrl="https://chat.example/" chatFetch={chatFetch} />));
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
+    wait();
+    await askAI();
+    expect(names()).toHaveLength(3);
+    expect(screen.queryByTestId('summon')).toBeNull();
+    expect(screen.getByText('Your cards say hello.')).toBeTruthy();
+    expect(chatFetch).toHaveBeenCalledTimes(1);
+    const sent = JSON.parse(chatFetch.mock.calls[0][1].body).reading;
+    expect(sent.question).toBe('What do I need to know about my love life right now?');
+    expect(sent.cards.map(c => c.name + (c.reversed ? ', reversed' : ''))).toEqual(names());
+    expect(onSave.mock.calls.at(-1)[0].journal).toHaveLength(1);
+    await askAI(); // pressing it again only goes back to the answer
+    expect(chatFetch).toHaveBeenCalledTimes(1);
+  });
+
+  test('without a chat address there is no AI button', () => {
+    upTo('Love', 'One card');
+    fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
+    wait();
+    expect(screen.queryByRole('button', { name: 'AI reading' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Turn all the cards' })).toBeTruthy();
+  });
+
+  test('turning every card by hand never starts the AI by itself', async () => {
     const chatFetch = vi.fn(async () => ok('Your cards say hello.'));
     upTo('Love', 'Past, present, future', withChat({}, chatFetch));
     for (let i = 0; i < 3; i++) fireEvent.click(screen.getAllByRole('button', { name: /^Draw card/ })[0]);
@@ -174,6 +202,8 @@ describe('the chat under a finished reading', () => {
     tap('Show over'); wait(); tap('Show over'); wait();
     await flush();
     expect(screen.getByLabelText('Ask about your reading')).toBeTruthy();
+    expect(chatFetch).not.toHaveBeenCalled();
+    await askAI();
     expect(screen.getByText('Your cards say hello.')).toBeTruthy();
     expect(chatFetch).toHaveBeenCalledTimes(1);
     expect(JSON.parse(chatFetch.mock.calls[0][1].body).reading.cards).toHaveLength(3);
@@ -183,7 +213,7 @@ describe('the chat under a finished reading', () => {
     const chatFetch = vi.fn(async () => ok('Your cards say hello.'));
     const memory = {};
     upTo('Love', 'Past, present, future', withChat(memory, chatFetch));
-    await turnEverything();
+    await turnEverything(); await askAI();
     expect(chatFetch).toHaveBeenCalledTimes(1);
     cleanup();
     withChat(memory, chatFetch)();
@@ -196,22 +226,22 @@ describe('the chat under a finished reading', () => {
     const chatFetch = vi.fn(async () => ok('A reading.'));
     const memory = {};
     upTo('Love', 'Past, present, future', withChat(memory, chatFetch));
-    await turnEverything();
+    await turnEverything(); await askAI();
     tap('Start again');
     tap(/^Love/); tap(/^Past, present, future/);
     tap('Shuffle the deck'); wait(); tap('Cut the deck'); tap('Pile 1');
-    await turnEverything();
+    await turnEverything(); await askAI();
     expect(chatFetch).toHaveBeenCalledTimes(2);
   });
 
   test('the same cards drawn again are a new reading and ask the stars again', async () => {
     const chatFetch = vi.fn(async () => ok('A reading.'));
     upTo('Love', 'Past, present, future', withChat({}, chatFetch));
-    await turnEverything();
+    await turnEverything(); await askAI();
     tap('Start again');
     tap(/^Love/); tap(/^Past, present, future/);
     tap('Shuffle the deck'); wait(); tap('Cut the deck'); tap('Pile 2');
-    await turnEverything();
+    await turnEverything(); await askAI();
     expect(chatFetch).toHaveBeenCalledTimes(2);
   });
 

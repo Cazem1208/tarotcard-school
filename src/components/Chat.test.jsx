@@ -10,9 +10,24 @@ const ok = (text = 'Here is your reading.', left = 14) => new Response(JSON.stri
 const status = (code, error) => new Response(JSON.stringify({ error }), { status: code });
 const fetcher = (...replies) => { const f = vi.fn(async () => replies.shift() ?? ok('more', 13)); return f; };
 const bodyOf = (f, n) => JSON.parse(f.mock.calls[n][1].body);
-const show = (f, over = {}) => render(<Chat reading={reading} signature="s1" store={{}} url={URL} fetchImpl={f} {...over} />);
+const show = (f, over = {}) => render(<Chat reading={reading} signature="s1" store={{}} url={URL} fetchImpl={f} start {...over} />);
 
-test('asks once for the reading when it appears', async () => {
+test('waits for her to press the button, then answers the question she chose', async () => {
+  const f = fetcher(ok('Your Fool is a fresh start.'));
+  show(f, { start: false });
+  expect(screen.getByText('How are we?')).toBeTruthy();
+  expect(screen.queryByLabelText('Your question')).toBeNull();
+  await new Promise(r => setTimeout(r, 20));
+  expect(f).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'AI reading' }));
+  expect(await screen.findByText('Your Fool is a fresh start.')).toBeTruthy();
+  expect(f).toHaveBeenCalledTimes(1);
+  expect(bodyOf(f, 0).reading.question).toBe('How are we?');
+  expect(screen.queryByRole('button', { name: 'AI reading' })).toBeNull();
+  expect(screen.getByLabelText('Your question')).toBeTruthy();
+});
+
+test('asks once when she pressed the button beside her cards', async () => {
   const f = fetcher(ok('Your Fool is a fresh start.'));
   show(f);
   expect(screen.getByText('Reading your cards…')).toBeTruthy();
@@ -24,7 +39,7 @@ test('asks once for the reading when it appears', async () => {
 
 test('asks only once even when React runs the effect twice', async () => {
   const f = fetcher(ok());
-  render(<StrictMode><Chat reading={reading} signature="s1" store={{}} url={URL} fetchImpl={f} /></StrictMode>);
+  render(<StrictMode><Chat reading={reading} signature="s1" store={{}} url={URL} fetchImpl={f} start /></StrictMode>);
   await screen.findByText('Here is your reading.');
   expect(f).toHaveBeenCalledTimes(1);
 });

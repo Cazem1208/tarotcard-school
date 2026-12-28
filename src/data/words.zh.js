@@ -184,6 +184,7 @@ export const WORDS_ZH = {
   'Stop here': '停在这里',
   'Play all again': '全部重播',
   'Turn all the cards': '翻开所有的牌',
+  'Tap a card to summon it.': '点一张牌，把它召唤出来。',
   'Whole reading': '完整解读',
   'Draw {n} card. {left} left.': '请抽{n}张牌，还剩{left}张。',
   'Draw {n} cards. {left} left.': '请抽{n}张牌，还剩{left}张。',
@@ -214,7 +215,8 @@ export const WORDS_ZH = {
 
   // the chat
   'Ask about your reading': '聊聊你的占卜',
-  'Talk about your reading': '聊聊你的占卜',
+  'AI reading': 'AI解读',
+  'The AI answers your question with the cards you drew.': 'AI会根据你抽到的牌，回答你选的问题。',
   'The chat only works in the online version of the game. The written reading above is still yours.': '聊天功能只能在网页版使用。上面的文字解读仍然是你的。',
   'Thinking…': '正在思考……',
   'Reading your cards…': '正在解读你的牌……',

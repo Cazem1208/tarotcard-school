@@ -44,8 +44,9 @@ function Said({ text, animate }) {
   });
 }
 
+// The AI only reads when she asks it to: with the button here, or with `start` when she pressed the one beside her cards.
 // `store` outlives the screen, so leaving to look at a card and coming back does not ask the stars again
-export function Chat({ reading, signature, store, url, fetchImpl, online = typeof location === 'undefined' || /^https?:$/.test(location.protocol) }) {
+export function Chat({ reading, signature, store, url, fetchImpl, start = false, children, online = typeof location === 'undefined' || /^https?:$/.test(location.protocol) }) {
   const voice = useLang(), { t } = voice;
   const [, rerender] = useReducer(n => n + 1, 0);
   const [draft, setDraft] = useState('');
@@ -72,9 +73,10 @@ export function Chat({ reading, signature, store, url, fetchImpl, online = typeo
   useEffect(() => {
     if (!url || !online) return undefined;
     store.notify = rerender;
-    if (!store.inflight && !store.messages.length && !store.error) request([]);
     return () => { store.fresh = -1; /* an answer she has already seen does not type itself out again */ if (store.notify === rerender) store.notify = null; };
   }, []);
+  const unasked = () => !store.inflight && !store.messages.length && !store.error, waiting = unasked();
+  useEffect(() => { if (start && url && online && unasked()) request([]); }, [start]);
   // a new answer is shown from its first line; anything else (her question, the waiting line) from the bottom
   useEffect(() => {
     const box = log.current, last = box?.lastElementChild;
@@ -85,7 +87,7 @@ export function Chat({ reading, signature, store, url, fetchImpl, online = typeo
   if (!online) {
     return (
       <section className="chat" aria-label={t('Ask about your reading')}>
-        <h2>{t('Talk about your reading')}</h2>
+        <h2>{t('AI reading')}</h2>
         <p className="chat-note">{t('The chat only works in the online version of the game. The written reading above is still yours.')}</p>
       </section>
     );
@@ -100,7 +102,15 @@ export function Chat({ reading, signature, store, url, fetchImpl, online = typeo
 
   return (
     <section className="chat" aria-label={t('Ask about your reading')}>
-      <h2>{t('Talk about your reading')}</h2>
+      <h2>{t('AI reading')}</h2>
+      <p className="chat-asked">{reading.question || reading.topic}</p>
+      {children}
+      {waiting && !start && (
+        <div className="chat-start">
+          <p>{t('The AI answers your question with the cards you drew.')}</p>
+          <button type="button" className="primary" onClick={() => request([])}>{t('AI reading')}</button>
+        </div>
+      )}
       <div className="chat-log" ref={log} role="log" aria-live="polite">
         {messages.map((m, i) => (m.role === 'assistant'
           ? <div className="said stars" key={i}><Said text={m.content} animate={store.fresh === i} /></div>
@@ -113,7 +123,7 @@ export function Chat({ reading, signature, store, url, fetchImpl, online = typeo
         <p className="chat-note">{t('The stars are quiet right now. Try again in a little while.')}{' '}
           <button type="button" onClick={() => request(messages)}>{t('Try again')}</button></p>
       )}
-      {!error && (
+      {!error && !waiting && (
         <>
           <form onSubmit={e => { e.preventDefault(); send(draft); }}>
             <input aria-label={t('Your question')} value={draft} maxLength={MAX} disabled={inflight} placeholder={t('Ask about a card or your reading')} onChange={e => setDraft(e.target.value)} />

@@ -45,6 +45,26 @@ describe('buildSystem', () => {
   });
 });
 
+describe('the reading she asks for', () => {
+  it('answers her question first, then every card in its position', () => {
+    const s = buildSystem(reading());
+    expect(s).toMatch(/straight to her question/);
+    expect(s).toMatch(/Every card, in order/);
+    expect(s).toMatch(/general meaning that would fit any question/);
+    expect(s).toMatch(/fit together/);
+  });
+  it('gives ten cards more room, and does not join up a single card', () => {
+    const ten = buildSystem(reading({ cards: Array.from({ length: 10 }, () => card()) })), one = buildSystem(reading({ cards: [card()] }));
+    expect(ten).toContain('450 words');
+    expect(one).toContain('260 words');
+    expect(one).not.toMatch(/fit together/);
+  });
+  it('fills in the length for Chinese too', () => {
+    expect(buildSystem(reading({ lang: 'zh' }))).toContain('500 characters');
+    expect(buildSystem(reading({ lang: 'zh' }))).not.toContain('${');
+  });
+});
+
 describe('language', () => {
   it('asks for Chinese only when the game is in Chinese', () => {
     expect(buildSystem(reading({ lang: 'zh' }))).toContain('简体中文');

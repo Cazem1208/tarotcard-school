@@ -36,6 +36,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   const [reversals, setReversals] = useState(kept.reversals ?? true);
   const [majorOnly, setMajorOnly] = useState(kept.majorOnly ?? false); // the full 78, or only the 22 big cards
   const [entry, setEntry] = useState(kept.entry ?? null); // this reading's page in the journal
+  const [asked, setAsked] = useState(kept.asked ?? false); // she pressed the AI reading button for these cards
   const [deck, setDeck] = useState(kept.deck ?? []);
   const [taken, setTaken] = useState(kept.taken ?? []); // places in the deck, in the order they were drawn
   const [turned, setTurned] = useState(kept.turned ?? []);
@@ -45,7 +46,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(false); // turning the cards one after another
   const [run, setRun] = useState(0); // counts those turns, so each one plays from the start
-  const stage = useRef(null), told = useRef(null);
+  const stage = useRef(null), told = useRef(null), ai = useRef(null);
 
   const muted = save.settings.mute;
   const sound = useRef(null), timers = useRef(new Set());
@@ -67,7 +68,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   useEffect(() => { sound.current.setMuted(muted || open); }, [muted, open]);
   useTrack(TABLE_TRACK, muted, open);
   useEffect(() => { if (open) stage.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); }, [looking, open]);
-  useEffect(() => { memory.reading = { step, topic, question, spreadKey, reversals, deck, taken, turned, looking, round, majorOnly, entry }; });
+  useEffect(() => { memory.reading = { step, topic, question, spreadKey, reversals, deck, taken, turned, looking, round, majorOnly, entry, asked }; });
   // a finished reading is written into the journal by itself, once
   useEffect(() => {
     if (!done || entry) return;
@@ -81,7 +82,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   const pickTopic = next => { hear('flip'); setTopic(next); setQuestion(next.questions[0]); setSpreadKey(next.key === 'today' ? 'one' : 'time'); setStep('ask'); };
   function mix() {
     hear('shuffle');
-    setDeck(shuffle(rng, reversals || chosen.key === 'yesno', majorOnly)); setEntry(null);
+    setDeck(shuffle(rng, reversals || chosen.key === 'yesno', majorOnly)); setEntry(null); setAsked(false);
     setMixing(n => n + 1); setRound(n => n + 1); setBusy(true); setStep('shuffle');
     later(1300, () => setBusy(false));
   }
@@ -99,6 +100,12 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   }
   const turn = i => { setAuto(false); show(i); };
   const turnAll = () => { setRun(n => n + 1); setAuto(true); show(0); };
+  // She can go straight from drawing to the AI: any card still face down is turned over without its show.
+  function askAI() {
+    if (!done) hear('flip');
+    setAuto(false); setTurned(chosen.positions.map((_, i) => i)); setLooking(null); setAsked(true);
+    later(80, () => ai.current?.scrollIntoView?.({ behavior: 'smooth' }));
+  }
   function finished() {
     if (!auto) return;
     if (looking < needed - 1) show(looking + 1);
@@ -107,7 +114,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   function again() {
     hear('flip');
     timers.current.forEach(clearTimeout); timers.current.clear(); // nothing from the old reading may still arrive
-    setStep('topic'); setTopic(null); setDeck([]); setTaken([]); setTurned([]); setLooking(null); setBusy(false); setAuto(false); setEntry(null);
+    setStep('topic'); setTopic(null); setDeck([]); setTaken([]); setTurned([]); setLooking(null); setBusy(false); setAuto(false); setEntry(null); setAsked(false);
   }
 
   const page = (save.journal ?? []).find(e => e.at === entry);
@@ -208,6 +215,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
                 {auto
                   ? <><p role="status">{t('Card {n} of {total}', { n: looking + 1, total: needed })}</p><button type="button" onClick={() => setAuto(false)}>{t('Stop here')}</button></>
                   : <button type="button" onClick={turnAll}>{done ? t('Play all again') : t('Turn all the cards')}</button>}
+                {chatUrl && <button type="button" className="primary" onClick={askAI}>{t('AI reading')}</button>}
                 {done && <button type="button" onClick={() => told.current?.scrollIntoView?.({ behavior: 'smooth' })}>{t('Whole reading')}</button>}
               </div>
             )}
@@ -226,8 +234,14 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
 
           {step === 'read' && !open && (
             <aside className="book pages">
-              <button type="button" className="primary" onClick={turnAll}>{t('Turn all the cards')}</button>
-              <p>{t('Tap a card to turn it over and summon it. Take them one at a time, left to right.')}</p>
+              {chatUrl && (
+                <div className="ai-first">
+                  <button type="button" className="primary" onClick={askAI}>{t('AI reading')}</button>
+                  <p>{t('The AI answers your question with the cards you drew.')}</p>
+                </div>
+              )}
+              <button type="button" className={chatUrl ? 'second' : 'primary'} onClick={turnAll}>{done ? t('Play all again') : t('Turn all the cards')}</button>
+              <p>{done ? t('Tap a card to summon it.') : t('Tap a card to turn it over and summon it. Take them one at a time, left to right.')}</p>
             </aside>
           )}
 
@@ -258,9 +272,11 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
           {question && <p className="asks">{t(question)}</p>}
           <ul>{story(chosen, drawn, voice).map(line => <li key={line}>{line}</li>)}</ul>
           {!majorOnly && suitNote(drawn, cards, t)}
+          <div ref={ai} className="ai"><Chat key={chatKey} reading={readingPayload(topic, question, chosen, drawn, voice)} signature={chatKey} store={chatStore} url={chatUrl} fetchImpl={chatFetch} start={asked}>
+            <ul className={needed > 3 ? 'ai-cards many' : 'ai-cards'}>{drawn.map((d, i) => <li key={d.id}><Face id={d.id} /><strong>{t(chosen.positions[i].title)}</strong><span>{cards[d.id].name}{d.reversed && <em>{t('reversed')}</em>}</span></li>)}</ul>
+          </Chat></div>
           <p>{t('Look at the cards together. What do they have in common, and which one surprised you?')}</p>
           {page && <label className="jot">{t('Write a note for your journal')}<textarea rows="2" maxLength="2000" value={page.note} placeholder={t('What did it say to you? What happened after?')} onChange={e => onSave({ ...save, journal: setNote(save.journal, entry, e.target.value) })} /></label>}
-          <Chat key={chatKey} reading={readingPayload(topic, question, chosen, drawn, voice)} signature={chatKey} store={chatStore} url={chatUrl} fetchImpl={chatFetch} />
           <p className="note">{t('A reading is a way to think a question through. It does not decide what happens next.')}</p>
         </section>
       )}

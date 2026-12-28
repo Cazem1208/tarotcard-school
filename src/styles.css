@@ -312,6 +312,9 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 .pages { max-height: calc(100vh - 150px); overflow-y: auto; }
 .pages h2 { font: 600 2.1rem/1.05 var(--gothic); margin: 6px 0 2px; }
 .pages .primary { border-color: var(--wine); background: var(--wine); color: var(--moon); margin-bottom: 8px; }
+.pages .second { background: transparent; color: var(--wine); border-color: var(--wine); box-shadow: none; }
+.ai-first { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #b9a57e; }
+.ai-first p { margin: 0; }
 .asks { font-style: italic; margin: 6px 0 0; }
 .verdict { font: 600 3rem/1 var(--gothic); margin: 4px 0; color: var(--wine); }
 .told { max-width: 760px; margin: 22px auto 0; scroll-margin-top: 10px; }
@@ -403,6 +406,18 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 .chat .said p:last-child { margin-bottom: 0; }
 .chat .stars { background: rgba(255, 250, 235, .55); border: 1px solid #c9b78d; }
 .chat .you { justify-self: end; max-width: 85%; background: var(--wine); color: var(--cream); }
+.ai { scroll-margin-top: 16px; }
+.chat .chat-asked { margin: 0 0 12px; font-style: italic; }
+.told .ai-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; margin: 0 0 14px; padding: 0; list-style: none; }
+.ai-cards li { width: 86px; display: flex; flex-direction: column; text-align: center; font-size: .82rem; line-height: 1.25; }
+.ai-cards img { display: block; width: 100%; aspect-ratio: 2 / 3; box-sizing: border-box; border: 4px solid #fbf5e4; border-radius: 7px; background: #2b2455; box-shadow: 0 4px 10px rgba(40, 20, 10, .35); }
+.ai-cards strong { margin-top: 6px; color: var(--wine); }
+.ai-cards em { display: block; }
+.told .ai-cards.many { display: grid; grid-template-columns: repeat(5, minmax(0, 84px)); gap: 12px 8px; } .ai-cards.many li { width: auto; }
+@media (max-width: 560px) { .ai-cards.many li { font-size: .68rem; } .ai-cards.many img { border-width: 2px; border-radius: 5px; } }
+.chat-start { text-align: center; }
+.chat-start p { margin: 0 0 10px; }
+.chat-start .primary { border-color: var(--wine); background: var(--wine); color: var(--moon); }
 .chat-wait { margin: 0; font-style: italic; opacity: .75; }
 .chat form { display: flex; gap: 8px; margin-top: 12px; }
 .chat input { flex: 1; min-width: 0; padding: 9px 12px; border: 2px solid #b9a57e; border-radius: 40px; background: rgba(255, 250, 235, .8); color: var(--ink); font: 1rem var(--page); }
