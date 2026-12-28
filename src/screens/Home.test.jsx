@@ -1,8 +1,7 @@
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { vi } from 'vitest';
 import { Home } from './Home';
-import { HOME } from '../summon/audio/home';
-import { SFX } from '../summon/audio/instruments';
+import { HOME_TRACK } from '../data/tracks';
 import { stubCanvas } from '../test/fakeCtx';
 
 // record what each sound is asked to do
@@ -14,7 +13,8 @@ vi.mock('../summon/sound', () => ({
     return sound;
   },
 }));
-const tune = () => made.find(s => s.load.mock.calls.length);
+const heard = vi.hoisted(() => ({ calls: [], playing: false }));
+vi.mock('../components/useTrack', () => ({ useTrack: (...args) => { heard.calls.push(args); return heard.playing; } }));
 const played = () => made.flatMap(s => s.play.mock.calls.map(c => c[0]));
 
 beforeAll(stubCanvas);
@@ -22,21 +22,19 @@ beforeEach(() => { vi.useFakeTimers(); made.forEach(s => Object.values(s).forEac
 afterEach(() => vi.useRealTimers());
 const save = { passed: [], settings: { mute: false, lessShake: false } };
 const show = (onSave = vi.fn()) => render(<Home save={save} onSave={onSave} />);
-const wait = () => act(() => { vi.advanceTimersByTime(1000); });
 
-test('the music waits for the first tap, because browsers block it until then', () => {
-  show(); wait();
-  expect(tune().load).toHaveBeenCalledWith(HOME);
-  expect(tune().advance).not.toHaveBeenCalled();
+test('plays its own track, and says so while the browser waits for a tap', () => {
+  const page = show();
+  expect(heard.calls.at(-1).slice(0, 2)).toEqual([HOME_TRACK, false]);
   expect(screen.getByText('Tap anywhere to start the music')).toBeTruthy();
-  fireEvent.pointerDown(window); wait();
-  expect(tune().advance).toHaveBeenCalled();
+  page.unmount();
+  heard.playing = true; show(); heard.playing = false;
   expect(screen.queryByText('Tap anywhere to start the music')).toBeNull();
 });
-test('leaving the page ends the music', () => {
-  const page = show();
-  page.unmount();
-  expect(tune().dispose).toHaveBeenCalled();
+test('credits the composer, as the licence asks', () => {
+  show();
+  expect(screen.getByText(/Frost Waltz.*Gymnopedie No. 1/).textContent).toContain('Kevin MacLeod');
+  expect(screen.getByRole('link', { name: 'CC BY 4.0' }).getAttribute('href')).toContain('creativecommons.org/licenses/by/4.0');
 });
 test.each([[/Card library/, 'deck'], [/Ask the Stars/, 'shuffle'], [/Lessons/, 'page'], [/See Strength/, 'flip']])('%s has its own sound', (name, sound) => {
   show();
@@ -48,8 +46,4 @@ test('the mute choice is saved', () => {
   show(onSave);
   fireEvent.click(screen.getByRole('button', { name: 'Mute' }));
   expect(onSave).toHaveBeenCalledWith({ ...save, settings: { ...save.settings, mute: true } });
-});
-test('the tune loops evenly and only uses sounds that exist', () => {
-  expect(new Set(HOME.parts.map(p => p.beats)).size).toBe(1);
-  for (const [, , name] of HOME.every) expect(SFX[name]).toBeTruthy();
 });

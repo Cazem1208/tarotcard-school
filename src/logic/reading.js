@@ -1,5 +1,6 @@
 // The rules of a reading, as people do it with a real deck: a topic, a question, shuffle, cut, draw into a spread.
 import { CARDS } from '../data/cards';
+import { VOICES } from '../i18n';
 
 export const TOPICS = [
   { key: 'love', name: 'Love', hint: 'Someone, or the wish for someone', questions: ['What do I need to know about my love life right now?', 'How can we understand each other better?', 'What is in the way of the love I want?'] },
@@ -36,8 +37,8 @@ export function cut(deck, pile) {
   return [...deck.slice(at), ...deck.slice(0, at)];
 }
 
-export function meaning({ id, reversed }, topic) {
-  const card = CARDS[id];
+export function meaning({ id, reversed }, topic, cards = CARDS) {
+  const card = cards[id];
   if (reversed) return { keywords: card.reversed.keywords, short: card.reversed.short, text: card.reversed.text };
   return { keywords: card.keywords, short: card.short, text: card[topic] && ['love', 'work', 'money'].includes(topic) ? card[topic] : card.upright };
 }
@@ -45,5 +46,6 @@ export function meaning({ id, reversed }, topic) {
 export const answer = drawn => (drawn.reversed ? 'No' : 'Yes');
 
 const lower = text => text[0].toLowerCase() + text.slice(1);
-export const story = (chosen, drawn) => drawn.map((d, i) =>
-  `${chosen.positions[i].title}: ${CARDS[d.id].name}${d.reversed ? ' reversed' : ''}, ${lower(meaning(d, 'me').short)}`);
+export const story = (chosen, drawn, { t, cards } = VOICES.en) => drawn.map((d, i) =>
+  t(d.reversed ? '{place}: {card} reversed, {says}' : '{place}: {card}, {says}',
+    { place: t(chosen.positions[i].title), card: cards[d.id].name, says: lower(meaning(d, 'me', cards).short) }));

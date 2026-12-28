@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { CARDS } from '../data/cards';
 import { originalUrl } from '../summon/faces';
+import { useLang } from '../i18n';
 
 // The traditional card, as a reference. Tap to see it large.
 export function Original({ cardId }) {
+  const { t, cards } = useLang();
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -14,10 +15,10 @@ export function Original({ cardId }) {
   return (
     <figure className={open ? 'original open' : 'original'}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <img src={originalUrl(cardId)} alt={`1909 original of ${CARDS[cardId].name}`} />
+        <img src={originalUrl(cardId)} alt={t('1909 original of {card}', { card: cards[cardId].name })} />
       </button>
       <span className="year" aria-hidden="true">1909</span>
-      <figcaption>1909 original, by Pamela Colman Smith</figcaption>
+      <figcaption>{t('1909 original, by Pamela Colman Smith')}</figcaption>
     </figure>
   );
 }

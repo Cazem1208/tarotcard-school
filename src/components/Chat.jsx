@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { ask } from '../logic/chat';
+import { VOICES, useLang } from '../i18n';
 
 const MAX = 600;
 // the AI writes light markdown; the chat shows plain lines
@@ -13,14 +14,14 @@ const clean = text => text
 const calm = () => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // three questions she might want to ask, built from her own cards
-export function suggestions({ cards, topic }) {
+export function suggestions({ cards, topic }, { t } = VOICES.en) {
   const middle = cards[Math.min(1, cards.length - 1)];
   const flipped = cards.find(c => c.reversed);
   const list = [
-    flipped && `Why does ${flipped.name} being reversed matter here?`,
-    `What does ${middle.name} mean for me in the ${middle.position.toLowerCase()} place?`,
-    cards.length > 1 ? 'How do these cards connect to each other?' : `How does ${cards[0].name} fit my ${topic.toLowerCase()} question?`,
-    'What is one thing I can do with this reading?',
+    flipped && t('Why does {card} being reversed matter here?', { card: flipped.name }),
+    t('What does {card} mean for me in the {place} place?', { card: middle.name, place: middle.position.toLowerCase() }),
+    cards.length > 1 ? t('How do these cards connect to each other?') : t('How does {card} fit my {topic} question?', { card: cards[0].name, topic: topic.toLowerCase() }),
+    t('What is one thing I can do with this reading?'),
   ].filter(Boolean);
   return [...new Set(list)].slice(0, 3);
 }
@@ -40,6 +41,7 @@ function Said({ text, animate }) {
 
 // `store` outlives the screen, so leaving to look at a card and coming back does not ask the stars again
 export function Chat({ reading, signature, store, url, fetchImpl, online = typeof location === 'undefined' || /^https?:$/.test(location.protocol) }) {
+  const voice = useLang(), { t } = voice;
   const [, rerender] = useReducer(n => n + 1, 0);
   const [draft, setDraft] = useState('');
   const log = useRef(null);
@@ -73,9 +75,9 @@ export function Chat({ reading, signature, store, url, fetchImpl, online = typeo
   if (!url) return null;
   if (!online) {
     return (
-      <section className="chat" aria-label="Ask about your reading">
-        <h2>Talk about your reading</h2>
-        <p className="chat-note">The chat only works in the online version of the game. The written reading above is still yours.</p>
+      <section className="chat" aria-label={t('Ask about your reading')}>
+        <h2>{t('Talk about your reading')}</h2>
+        <p className="chat-note">{t('The chat only works in the online version of the game. The written reading above is still yours.')}</p>
       </section>
     );
   }
@@ -88,32 +90,32 @@ export function Chat({ reading, signature, store, url, fetchImpl, online = typeo
   };
 
   return (
-    <section className="chat" aria-label="Ask about your reading">
-      <h2>Talk about your reading</h2>
+    <section className="chat" aria-label={t('Ask about your reading')}>
+      <h2>{t('Talk about your reading')}</h2>
       <div className="chat-log" ref={log} role="log" aria-live="polite">
         {messages.map((m, i) => (m.role === 'assistant'
           ? <div className="said stars" key={i}><Said text={m.content} animate={store.fresh === i} /></div>
           : <p className="said you" key={i}>{m.content}</p>))}
-        {inflight && <p className="chat-wait" role="status">{messages.length ? 'Thinking…' : 'Reading your cards…'}</p>}
+        {inflight && <p className="chat-wait" role="status">{messages.length ? t('Thinking…') : t('Reading your cards…')}</p>}
       </div>
-      {error === 'limit' && <p className="chat-note">You have used today's messages. The written reading above is still yours.</p>}
-      {error === 'refused' && <p className="chat-note">The chat is not available from this address. The written reading above is still yours.</p>}
+      {error === 'limit' && <p className="chat-note">{t('You have used today\'s messages. The written reading above is still yours.')}</p>}
+      {error === 'refused' && <p className="chat-note">{t('The chat is not available from this address. The written reading above is still yours.')}</p>}
       {(error === 'busy' || error === 'offline') && (
-        <p className="chat-note">The stars are quiet right now. Try again in a little while.{' '}
-          <button type="button" onClick={() => request(messages)}>Try again</button></p>
+        <p className="chat-note">{t('The stars are quiet right now. Try again in a little while.')}{' '}
+          <button type="button" onClick={() => request(messages)}>{t('Try again')}</button></p>
       )}
       {!error && (
         <>
           <form onSubmit={e => { e.preventDefault(); send(draft); }}>
-            <input aria-label="Your question" value={draft} maxLength={MAX} disabled={inflight} placeholder="Ask about a card or your reading" onChange={e => setDraft(e.target.value)} />
-            <button type="submit" className="primary" disabled={inflight}>Send</button>
+            <input aria-label={t('Your question')} value={draft} maxLength={MAX} disabled={inflight} placeholder={t('Ask about a card or your reading')} onChange={e => setDraft(e.target.value)} />
+            <button type="submit" className="primary" disabled={inflight}>{t('Send')}</button>
           </form>
           {!inflight && messages.length > 0 && (
-            <div className="chat-tips">{suggestions(reading).map(s => <button type="button" key={s} onClick={() => send(s)}>{s}</button>)}</div>
+            <div className="chat-tips">{suggestions(reading, voice).map(s => <button type="button" key={s} onClick={() => send(s)}>{s}</button>)}</div>
           )}
         </>
       )}
-      {left !== null && <p className="chat-left">{left === 1 ? '1 left today' : `${left} left today`}</p>}
+      {left !== null && <p className="chat-left">{t('{n} left today', { n: left })}</p>}
     </section>
   );
 }

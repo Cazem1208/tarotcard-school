@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { CARDS } from '../data/cards';
 import { signOf } from '../data/astro';
 import { SummonView } from '../components/SummonView';
 import { originalUrl } from '../summon/faces';
 import { useStage } from '../components/useStage';
 import { layout } from '../logic/panels';
+import { useLang } from '../i18n';
 
 // One card: the 1909 original, our card and its meaning. Choosing one expands it.
 // Inside a reading (`reading` is set) it summons at once and says what the card means there.
 export function CardPage({ id, save, onSave, reading }) {
-  const card = CARDS[id], before = CARDS[id - 1], after = CARDS[id + 1];
+  const { t, cards, list } = useLang();
+  const card = cards[id], before = cards[id - 1], after = cards[id + 1];
   const [chosen, setChosen] = useState({ id, focus: null });
   const focus = chosen.id === id ? chosen.focus : null;
   const setFocus = value => setChosen({ id, focus: value });
@@ -44,9 +45,9 @@ export function CardPage({ id, save, onSave, reading }) {
       onClick={e => e.target === e.currentTarget && setFocus(null)}>
       <figure className="panel reference" style={place('original')}>
         <button type="button" aria-expanded={focus === 'original'} onClick={() => toggle('original')}>
-          <img src={originalUrl(id)} alt={`1909 original of ${card.name}`} />
+          <img src={originalUrl(id)} alt={t('1909 original of {card}', { card: card.name })} />
         </button>
-        <figcaption>The 1909 original,<br />drawn by Pamela Colman Smith</figcaption>
+        <figcaption>{t('The 1909 original,')}<br />{t('drawn by Pamela Colman Smith')}</figcaption>
       </figure>
       <SummonView card={card} settings={save.settings} onSettings={settings => onSave({ ...save, settings })}
         style={place('card')} autoPlay={!!reading} onFinished={reading?.onFinished} onTap={started => (started ? setFocus('card') : toggle('card'))} />
@@ -54,22 +55,22 @@ export function CardPage({ id, save, onSave, reading }) {
         <div ref={words}>
           {reading?.above}
           <Title className="card-name"><span className="numeral">{card.numeral}</span> {card.name}</Title>
-          <p className="nth">{`${nth ? `The ${nth} card` : 'The traveller'}: ${card.keywords.join(', ').toLowerCase()}`}</p>
-          <p className="sign">{`${kind}: ${sign.name}`}</p>
+          <p className="nth">{t(nth ? 'The {nth} card: {words}' : 'The traveller: {words}', { nth, n: id, words: list(card.keywords).toLowerCase() })}</p>
+          <p className="sign">{t('{kind}: {sign}', { kind: t(kind), sign: t(sign.name) })}</p>
           {reading?.says}
-          {reading && <h3>About this card</h3>}
+          {reading && <h3>{t('About this card')}</h3>}
           {(!reading || reading.turned) && <p className="short">{card.short}</p>}  {/* upright, the reading has just said it */}
           <p>{card.upright}</p>
           <p className="journey">{card.journey}</p>
-          {more('Reversed', <><p className="keywords">{card.reversed.keywords.join(', ')}</p><p>{card.reversed.short}</p><p>{card.reversed.text}</p></>)}
-          {more('Symbols', <dl>{card.symbols.map(s => <div key={s.thing}><dt>{s.thing}</dt><dd>{s.means}</dd></div>)}</dl>)}
-          {more('Love', <p>{card.love}</p>)}
-          {more('Work', <p>{card.work}</p>)}
-          {more('Money', <p>{card.money}</p>)}
+          {more(t('Reversed'), <><p className="keywords">{list(card.reversed.keywords)}</p><p>{card.reversed.short}</p><p>{card.reversed.text}</p></>)}
+          {more(t('Symbols'), <dl>{card.symbols.map(s => <div key={s.thing}><dt>{s.thing}</dt><dd>{s.means}</dd></div>)}</dl>)}
+          {more(t('Love'), <p>{card.love}</p>)}
+          {more(t('Work'), <p>{card.work}</p>)}
+          {more(t('Money'), <p>{card.money}</p>)}
           {!reading && (
             <div className="neighbours">
-              {before ? <a href={`#/card/${before.id}`}><small>Previous</small>{before.name}</a> : <span />}
-              {after && <a href={`#/card/${after.id}`}><small>Next</small>{after.name}</a>}
+              {before ? <a href={`#/card/${before.id}`}><small>{t('Previous')}</small>{before.name}</a> : <span />}
+              {after && <a href={`#/card/${after.id}`}><small>{t('Next')}</small>{after.name}</a>}
             </div>
           )}
         </div>
@@ -78,9 +79,9 @@ export function CardPage({ id, save, onSave, reading }) {
     {/* how far along the Fool's road this card is */}
     {!reading && (
       <div className="road" aria-hidden="true">
-        <span>The Fool</span>
-        <ol>{CARDS.map(c => <li key={c.id} className={c.id === id ? 'here' : c.id < id ? 'walked' : undefined} />)}</ol>
-        <span>The World</span>
+        <span>{cards[0].name}</span>
+        <ol>{cards.map(c => <li key={c.id} className={c.id === id ? 'here' : c.id < id ? 'walked' : undefined} />)}</ol>
+        <span>{cards[21].name}</span>
       </div>
     )}
     </>

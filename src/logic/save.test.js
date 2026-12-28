@@ -1,6 +1,6 @@
 import { loadSave, writeSave } from './save';
 
-const fresh = { passed: [], settings: { mute: false, lessShake: false } };
+const fresh = { passed: [], settings: { lang: 'en', mute: false, lessShake: false } };
 const fake = v => ({ getItem: () => v, setItem() {} });
 const broken = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('full'); } };
 
@@ -14,7 +14,7 @@ test('blocked storage never throws', () => {
 });
 test('round trip', () => {
   let held; const s = { getItem: () => held, setItem: (_, v) => { held = v; } };
-  const save = { passed: [0, 1], settings: { mute: true, lessShake: true } };
+  const save = { passed: [0, 1], settings: { lang: 'zh', mute: true, lessShake: true } };
   expect(writeSave(s, save)).toBe(true);
   expect(loadSave(s)).toEqual(save);
 });

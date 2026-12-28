@@ -4,8 +4,10 @@ import { createSound } from '../summon/sound';
 import { SCORES } from '../summon/audio/scores';
 import { summonFor } from '../summon/index';
 import { getFace } from '../summon/faces';
+import { useLang } from '../i18n';
 
 export function SummonView({ card, settings, onSettings, style, onTap, autoPlay = false, onFinished }) {
+  const { t } = useLang();
   const canvas = useRef(null), player = useRef(null);
   const [show, setShow] = useState({ started: false, paused: false });
   const finished = useRef(onFinished);
@@ -15,7 +17,7 @@ export function SummonView({ card, settings, onSettings, style, onTap, autoPlay 
     setShow({ started: false, paused: false });
     const sound = createSound();
     sound.load(SCORES[card.id]);
-    player.current = createPlayer(canvas.current, { card, summon: summonFor(card.id), face: getFace(card.id), settings, sound, onFinished: () => finished.current?.() });
+    player.current = createPlayer(canvas.current, { card, summon: summonFor(card.id), face: getFace(card.id), settings, sound, hint: t('Tap the card'), onFinished: () => finished.current?.() });
     if (autoPlay) { player.current.play(); sync(); }
     const watch = globalThis.IntersectionObserver
       && new IntersectionObserver(entries => player.current.setVisible(entries.at(-1).isIntersecting));
@@ -37,13 +39,13 @@ export function SummonView({ card, settings, onSettings, style, onTap, autoPlay 
 
   return (
     <div className="panel summon" style={style}>
-      <canvas ref={canvas} width="600" height="900" onClick={tap} aria-label={`${card.name} card. Tap to summon it, tap again to enlarge it.`} />
+      <canvas ref={canvas} width="600" height="900" onClick={tap} aria-label={t('{card} card. Tap to summon it, tap again to enlarge it.', { card: card.name })} />
       <div className="controls">
-        <button type="button" onClick={() => run('play')}>{show.started ? 'Replay' : 'Play'}</button>
-        <button type="button" disabled={!show.started} onClick={() => run(show.paused ? 'resume' : 'pause')}>{show.paused ? 'Resume' : 'Pause'}</button>
-        <button type="button" onClick={() => run('skip')}>Skip</button>
-        <button type="button" aria-pressed={settings.lessShake} onClick={() => toggle('lessShake')}>Less shaking</button>
-        <button type="button" aria-pressed={settings.mute} onClick={() => toggle('mute')}>Mute</button>
+        <button type="button" onClick={() => run('play')}>{show.started ? t('Replay') : t('Play')}</button>
+        <button type="button" disabled={!show.started} onClick={() => run(show.paused ? 'resume' : 'pause')}>{show.paused ? t('Resume') : t('Pause')}</button>
+        <button type="button" onClick={() => run('skip')}>{t('Skip')}</button>
+        <button type="button" aria-pressed={settings.lessShake} onClick={() => toggle('lessShake')}>{t('Less shaking')}</button>
+        <button type="button" aria-pressed={settings.mute} onClick={() => toggle('mute')}>{t('Mute')}</button>
       </div>
     </div>
   );

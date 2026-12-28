@@ -38,6 +38,11 @@ body:has(.reading, .library, .card-page) .sky .moon { display: none; }
 .top span { display: flex; gap: 26px; }
 .top span a:hover, .top a[aria-current="page"] { border-bottom-color: var(--gold); color: var(--moon); }
 
+.langs { display: flex; margin-left: 22px; }
+.langs button { padding: 2px 11px; font-size: .85rem; line-height: 1.5; box-shadow: none; white-space: nowrap; }
+.langs button:first-child { border-radius: 40px 0 0 40px; border-right: 0; } .langs button:last-child { border-radius: 0 40px 40px 0; }
+.top > span { margin-left: auto; }
+
 button, .primary { font: 700 .98rem Karla, system-ui, sans-serif; border: 2px solid var(--gold); border-radius: 40px; padding: 9px 18px; background: rgba(10, 16, 44, .85); color: var(--cream); cursor: pointer; box-shadow: var(--lift); text-decoration: none; display: inline-block; text-align: center; }
 button:hover:not(:disabled) { translate: 0 -2px; }
 button:active:not(:disabled) { translate: 0 4px; box-shadow: none; }
@@ -78,6 +83,7 @@ button:disabled { cursor: default; opacity: .55; }
 .tome { display: flex !important; justify-content: center; }
 .tome em { width: 96px; height: 122px; display: flex; align-items: center; justify-content: center; margin-top: 2px; rotate: 6deg; background: var(--wine); border-left: 12px solid #3f121e; border-radius: 5px 12px 12px 5px; box-shadow: 0 10px 14px rgba(0, 0, 0, .5), inset 0 0 0 7px var(--wine), inset 0 0 0 9px var(--thread); font: 600 1.35rem/1 var(--gothic); color: var(--gold); }
 .later { list-style: none; display: flex; justify-content: center; gap: 30px; padding: 0; margin: 12px 0 0; color: #b9bbdc; font-size: .9rem; }
+.credit { margin: 6px 0 0; font-size: .78rem; color: #b9bbdc; } .credit a { color: inherit; }
 /* paper stars on threads, hung from the top of the screen */
 .lanterns span { position: absolute; top: -56px; width: var(--size); margin-left: calc(var(--size) / -2); padding-top: var(--drop); transform-origin: 50% 0; animation: sway 7s ease-in-out infinite; pointer-events: none; }
 .lanterns span::before { content: ''; position: absolute; left: 50%; top: 0; height: calc(var(--drop) + 4px); border-left: 1.5px solid rgba(201, 162, 74, .8); }
@@ -350,7 +356,9 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 @media (max-width: 699px) {
   main { padding: 8px 12px 32px; }
   h1 { font-size: 1.8rem; }
-  .top { padding: 0 10px; } .top span { gap: 12px; } .top a { font-size: .9rem; } .top > a { font-size: 1rem; white-space: nowrap; } .top span a { white-space: nowrap; }
+  /* no room for both: only the language you can switch to */
+  .langs { margin-left: 8px; } .langs button { padding: 1px 9px; font-size: .78rem; } .langs button:nth-child(n) { border-radius: 40px; border-right: 2px solid var(--gold); } .langs button[aria-pressed="true"] { display: none; }
+  .top { padding: 0 10px; } .top span { gap: 10px; } .top a { font-size: .9rem; } .top > a { font-size: 1rem; white-space: nowrap; } .top span a { white-space: nowrap; }
   .table { height: 270px; } .fan { --w: 84px; }
   .fan li { translate: calc(-50% + var(--k) * var(--w) * .36) calc(var(--k) * var(--k) * 7px); rotate: calc(var(--k) * 6deg); }
   .music { position: static; justify-content: center; margin-top: 12px; }
@@ -372,6 +380,9 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
   .step-draw .spot, .step-read .spot { --w: 29vw; gap: 8px; }
   .step-draw .spot.spot.celtic, .step-read .spot.spot.celtic { --w: 19vw; column-gap: 8px; justify-content: center; }
   .step-read .board { min-height: 0; }
+}
+@media (max-width: 389px) {
+  .top a { font-size: .82rem; } .top > a { font-size: .9rem; } .top span { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -395,3 +406,6 @@ dt { font-weight: 700; } dd { margin: 0 0 8px; }
 .chat-note { margin: 10px 0 0; }
 .chat-left { margin: 10px 0 0; font-size: .85rem; opacity: .75; }
 @media (max-width: 560px) { .chat form { flex-direction: column; } .chat .you { max-width: 100%; } }
+
+/* Chinese has no italics, and slanting it by machine makes it hard to read */
+:lang(zh) { font-style: normal !important; }

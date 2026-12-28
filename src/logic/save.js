@@ -7,6 +7,7 @@ export function loadSave(storage) {
   return {
     passed: Array.isArray(held?.passed) ? held.passed.filter(Number.isInteger) : [],
     settings: {
+      lang: held?.settings?.lang === 'zh' ? 'zh' : 'en',
       mute: held?.settings?.mute === true,
       lessShake: typeof held?.settings?.lessShake === 'boolean' ? held.settings.lessShake : calm,
     },

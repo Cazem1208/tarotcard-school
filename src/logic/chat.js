@@ -1,5 +1,5 @@
 // Talks to the chat server. The game sends only the cards, the topic and what she types.
-import { CARDS } from '../data/cards';
+import { VOICES } from '../i18n';
 import { meaning } from './reading';
 
 const KEEP = 8; // the server only reads this many
@@ -10,14 +10,15 @@ export class ChatError extends Error {
 }
 
 // `chosen` is the spread, `drawn` the cards in the order they lie in it
-export function readingPayload(topic, question, chosen, drawn) {
+export function readingPayload(topic, question, chosen, drawn, { lang, t, cards } = VOICES.en) {
   return {
-    topic: topic.name,
-    question: question.trim(),
-    spread: chosen.name,
+    lang, // the AI answers in this language
+    topic: t(topic.name),
+    question: t(question.trim()),
+    spread: t(chosen.name),
     cards: drawn.map((d, i) => {
-      const says = meaning(d, topic.key);
-      return { position: chosen.positions[i].title, name: CARDS[d.id].name, reversed: !!d.reversed, keywords: says.keywords, meaning: says.text };
+      const says = meaning(d, topic.key, cards);
+      return { position: t(chosen.positions[i].title), name: cards[d.id].name, reversed: !!d.reversed, keywords: says.keywords, meaning: says.text };
     }),
   };
 }
