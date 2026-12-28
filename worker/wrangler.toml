@@ -9,4 +9,4 @@ ALLOWED_ORIGINS = "https://cazem1208.github.io,http://localhost:5173"
 # one free KV namespace holds the daily counters; paste its id after creating it
 [[kv_namespaces]]
 binding = "LIMITS_KV"
-id = "PASTE_KV_NAMESPACE_ID_HERE"
+id = "bb9f84e8f7804969b69c2ecf2ee0ae8d"
