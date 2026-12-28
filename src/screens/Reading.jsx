@@ -6,10 +6,23 @@ import { TABLE_TRACK } from '../data/tracks';
 import { useLang } from '../i18n';
 import { Face } from '../components/Face';
 import { Back } from '../components/Back';
+import { Emblem } from '../components/Emblem';
+import { CHAPTERS } from '../data/suits';
 import { CardPage } from './CardPage';
 import { Chat } from '../components/Chat';
 import { CHAT_URL } from '../config';
 import { readingPayload } from '../logic/chat';
+import { addEntry, setNote } from '../logic/journal';
+
+// What a reader looks for first when the whole deck is used: one suit showing up again and again, or many big cards.
+function suitNote(drawn, cards, t) {
+  if (drawn.length < 3) return null;
+  const count = {};
+  for (const d of drawn) { const key = cards[d.id].suit ?? 'major'; count[key] = (count[key] ?? 0) + 1; }
+  const [key, n] = Object.entries(count).sort((a, b) => b[1] - a[1])[0], part = CHAPTERS.find(c => c.key === key);
+  if (n < 2 || n * 2 < drawn.length) return null;
+  return <p className="pattern"><Emblem of={key} /><span>{key === 'major' ? t('{n} of these cards are Major Arcana: this is about something big.', { n }) : t('{n} of these cards are {suit}, so look at {gist}.', { n, suit: t(part.name), gist: t(part.gist) })}</span></p>;
+}
 
 // `memory` outlives the screen, so a reading is still on the table after looking a card up
 export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl = CHAT_URL, chatFetch }) {
@@ -21,6 +34,8 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   const [question, setQuestion] = useState(kept.question ?? '');
   const [spreadKey, setSpreadKey] = useState(kept.spreadKey ?? 'time');
   const [reversals, setReversals] = useState(kept.reversals ?? true);
+  const [majorOnly, setMajorOnly] = useState(kept.majorOnly ?? false); // the full 78, or only the 22 big cards
+  const [entry, setEntry] = useState(kept.entry ?? null); // this reading's page in the journal
   const [deck, setDeck] = useState(kept.deck ?? []);
   const [taken, setTaken] = useState(kept.taken ?? []); // places in the deck, in the order they were drawn
   const [turned, setTurned] = useState(kept.turned ?? []);
@@ -52,14 +67,21 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   useEffect(() => { sound.current.setMuted(muted || open); }, [muted, open]);
   useTrack(TABLE_TRACK, muted, open);
   useEffect(() => { if (open) stage.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); }, [looking, open]);
-  useEffect(() => { memory.reading = { step, topic, question, spreadKey, reversals, deck, taken, turned, looking, round }; });
+  useEffect(() => { memory.reading = { step, topic, question, spreadKey, reversals, deck, taken, turned, looking, round, majorOnly, entry }; });
+  // a finished reading is written into the journal by itself, once
+  useEffect(() => {
+    if (!done || entry) return;
+    const at = Date.now();
+    setEntry(at);
+    onSave({ ...save, journal: addEntry(save.journal, { at, topic: topic.key, question, spread: chosen.key, cards: drawn.map(({ id, reversed }) => ({ id, reversed: !!reversed })) }) });
+  }, [done, entry]);
   // the last card may have been drawn just as the screen was left
   useEffect(() => { if (step === 'draw' && taken.length === needed) later(700, () => setStep('read')); }, [step, taken.length, needed]);
 
   const pickTopic = next => { hear('flip'); setTopic(next); setQuestion(next.questions[0]); setSpreadKey(next.key === 'today' ? 'one' : 'time'); setStep('ask'); };
   function mix() {
     hear('shuffle');
-    setDeck(shuffle(rng, reversals || chosen.key === 'yesno'));
+    setDeck(shuffle(rng, reversals || chosen.key === 'yesno', majorOnly)); setEntry(null);
     setMixing(n => n + 1); setRound(n => n + 1); setBusy(true); setStep('shuffle');
     later(1300, () => setBusy(false));
   }
@@ -85,9 +107,10 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
   function again() {
     hear('flip');
     timers.current.forEach(clearTimeout); timers.current.clear(); // nothing from the old reading may still arrive
-    setStep('topic'); setTopic(null); setDeck([]); setTaken([]); setTurned([]); setLooking(null); setBusy(false); setAuto(false);
+    setStep('topic'); setTopic(null); setDeck([]); setTaken([]); setTurned([]); setLooking(null); setBusy(false); setAuto(false); setEntry(null);
   }
 
+  const page = (save.journal ?? []).find(e => e.at === entry);
   const shown = open && turned.includes(looking) ? drawn[looking] : null;
   const says = shown && meaning(shown, topic.key, cards);
   const place = shown && chosen.positions[looking];
@@ -100,6 +123,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
         <h1>{t('Ask the Stars')}</h1>
         <div className="tools">
           <button type="button" aria-pressed={muted} onClick={() => onSave({ ...save, settings: { ...save.settings, mute: !muted } })}>{t('Mute')}</button>
+          <a href="#/journal">{t('My journal')}</a>
           {step !== 'topic' && <button type="button" onClick={again}>{t('Start again')}</button>}
         </div>
       </header>
@@ -108,7 +132,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
         <section className="topics">
           <h2>{t('What is on your mind?')}</h2>
           <div>{TOPICS.map(one => <button key={one.key} type="button" onClick={() => pickTopic(one)}><strong>{t(one.name)}</strong><span>{t(one.hint)}</span></button>)}</div>
-          <p className="note">{t('Readers start with one clear topic. This table uses the 22 Major Arcana, the big themes of a full 78-card deck.')}</p>
+          <p className="note">{t('Readers start with one clear topic. Then the whole deck of 78 is shuffled for you.')}</p>
         </section>
       )}
 
@@ -127,6 +151,10 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
           <h2>{t('Choose your spread')}</h2>
           <div className="spreads">
             {spreadsFor(topic.key).map(s => <button key={s.key} type="button" aria-pressed={chosen.key === s.key} onClick={() => setSpreadKey(s.key)}><strong>{t(s.name)}</strong><span>{t(s.about)}</span></button>)}
+          </div>
+          <div className="which" role="group" aria-label={t('Which cards')}>
+            <button type="button" aria-pressed={!majorOnly} onClick={() => setMajorOnly(false)}><strong>{t('All 78 cards')}</strong><span>{t('Everyday life and the big themes')}</span></button>
+            <button type="button" aria-pressed={majorOnly} onClick={() => setMajorOnly(true)}><strong>{t('Only the 22 Major Arcana')}</strong><span>{t('Easier while you are learning')}</span></button>
           </div>
           <label className="check"><input type="checkbox" checked={reversals || chosen.key === 'yesno'} disabled={chosen.key === 'yesno'} onChange={e => setReversals(e.target.checked)} /> {t('Use reversed cards, which change the meaning')}</label>
           <button type="button" className="primary" onClick={mix}>{t('Shuffle the deck')}</button>
@@ -188,7 +216,7 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
           {step === 'draw' && (
             <section className="pick">
               <p role="status">{t(needed === 1 ? 'Draw {n} card. {left} left.' : 'Draw {n} cards. {left} left.', { n: needed, left: needed - taken.length })}</p>
-              <div className="hand">
+              <div className={deck.length > 30 ? 'hand full' : 'hand'} style={{ '--n': deck.length }}>
                 {deck.map((c, i) => !taken.includes(i) && taken.length < needed && (
                   <button key={c.id} type="button" style={{ '--i': i - (deck.length - 1) / 2 }} aria-label={t('Draw card {n}', { n: i + 1 })} onClick={() => draw(i)}><Back /></button>
                 ))}
@@ -229,7 +257,9 @@ export function Reading({ save, onSave, rng = Math.random, memory = {}, chatUrl 
           <h2>{t('Your reading')}</h2>
           {question && <p className="asks">{t(question)}</p>}
           <ul>{story(chosen, drawn, voice).map(line => <li key={line}>{line}</li>)}</ul>
+          {!majorOnly && suitNote(drawn, cards, t)}
           <p>{t('Look at the cards together. What do they have in common, and which one surprised you?')}</p>
+          {page && <label className="jot">{t('Write a note for your journal')}<textarea rows="2" maxLength="2000" value={page.note} placeholder={t('What did it say to you? What happened after?')} onChange={e => onSave({ ...save, journal: setNote(save.journal, entry, e.target.value) })} /></label>}
           <Chat key={chatKey} reading={readingPayload(topic, question, chosen, drawn, voice)} signature={chatKey} store={chatStore} url={chatUrl} fetchImpl={chatFetch} />
           <p className="note">{t('A reading is a way to think a question through. It does not decide what happens next.')}</p>
         </section>

@@ -1,7 +1,7 @@
 import { LESSONS, reviewIds } from './lessons';
 import { buildQuiz, passed, pickWrong } from './quiz';
 
-test.each([...Array(16).keys()])('quiz %i is fair', i => {
+test.each([...Array(48).keys()])('quiz %i is fair', i => {
   for (let round = 0; round < 20; round++) {
     const q = buildQuiz(i);
     expect(q).toHaveLength(5);
@@ -21,4 +21,7 @@ test('wrong answers prefer cards already seen', () => {
   expect(new Set(some).size).toBe(3);
   expect(some).toContain(5);
   expect(some).not.toContain(0);
+});
+test('then come cards of the same suit', () => {
+  for (let i = 0; i < 20; i++) expect(pickWrong(40, [40]).every(id => id >= 36 && id < 50)).toBe(true);
 });

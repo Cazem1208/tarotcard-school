@@ -4,7 +4,7 @@ import { CARDS } from '../data/cards';
 
 const rigged = values => { let i = 0; return () => values[i++ % values.length]; };
 
-test('a shuffle keeps all 22 cards, each once', () => {
+test('a shuffle keeps all 78 cards, each once', () => {
   const deck = shuffle(Math.random, true);
   expect(deck.map(c => c.id).sort((a, b) => a - b)).toEqual(CARDS.map(c => c.id));
 });
@@ -50,4 +50,15 @@ test('each of the twelve signs has its own card', () => {
 test('every topic offers questions to start from', () => {
   expect(TOPICS.map(t => t.key)).toEqual(['love', 'work', 'money', 'me', 'today']);
   expect(TOPICS.every(t => t.questions.length >= 2)).toBe(true);
+});
+test('the table can use only the 22 big cards', () => {
+  expect(shuffle(Math.random, true, true).map(c => c.id).sort((a, b) => a - b)).toEqual([...Array(22).keys()]);
+});
+test('each sign also has three Minor cards of its own, and together they are the Two to Ten of every suit', () => {
+  expect(SIGNS.find(s => s.name === 'Aries').minor).toEqual([23, 24, 25]);
+  expect(SIGNS.find(s => s.name === 'Gemini').minor).toEqual([57, 58, 59]);
+  expect(SIGNS.every(s => s.minor.length === 3)).toBe(true);
+  expect(new Set(SIGNS.flatMap(s => s.minor)).size).toBe(36);
+  expect(signOf(57)).toEqual({ name: 'Jupiter', kind: 'decan', sign: 'Gemini' });
+  expect(signOf(77)).toEqual({ name: 'earth', kind: 'element' });
 });

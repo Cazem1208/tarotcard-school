@@ -12,8 +12,9 @@ export function shuffle(list, rng = Math.random) {
 // Decides how tricky the quiz feels: cards she has already seen come first as wrong answers.
 export function pickWrong(cardId, seenIds, rng = Math.random) {
   const seen = shuffle(seenIds.filter(id => id !== cardId), rng);
-  const rest = shuffle(CARDS.map(c => c.id).filter(id => id !== cardId && !seen.includes(id)), rng);
-  return [...seen, ...rest].slice(0, 3);
+  const rest = shuffle(CARDS.filter(c => c.id !== cardId && !seen.includes(c.id)), rng);
+  const kin = c => c.suit === CARDS[cardId].suit; // then cards of the same suit, which are the easiest to mix up
+  return [...seen, ...rest.filter(kin).map(c => c.id), ...rest.filter(c => !kin(c)).map(c => c.id)].slice(0, 3);
 }
 
 export function buildQuiz(index, rng = Math.random) {

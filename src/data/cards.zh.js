@@ -1,5 +1,6 @@
 // The Chinese card text, in the same order and shape as cards.js. Written for this game; see CREDITS.md.
 import { CARDS } from './cards';
+import { MINOR_ZH } from './minor.zh';
 
 const card = (name, keywords, short, upright, rKeywords, rShort, rText, symbols, love, work, money, journey) => ({
   name, keywords, short, upright,
@@ -8,7 +9,7 @@ const card = (name, keywords, short, upright, rKeywords, rShort, rText, symbols,
   love, work, money, journey,
 });
 
-export const CARDS_ZH = [
+const MAJOR_ZH = [
   card('愚者', ['开始', '信任', '冒险'],
     '带着一颗敞开的心，重新出发。',
     '新的事物正在展开。你还不是什么都懂，这没关系。带着好奇心迈出第一步，边走边留意四周。',
@@ -229,4 +230,6 @@ export const CARDS_ZH = [
     '一个项目漂亮地完成。',
     '达成一个长期目标。',
     '旅程圆满了，新的愚者又可以出发。'),
-].map((c, i) => ({ id: CARDS[i].id, numeral: CARDS[i].numeral, ...c }));
+];
+
+export const CARDS_ZH = [...MAJOR_ZH, ...MINOR_ZH].map((c, i) => { const { id, numeral, suit, rank } = CARDS[i]; return { id, numeral, suit, rank, ...c }; });

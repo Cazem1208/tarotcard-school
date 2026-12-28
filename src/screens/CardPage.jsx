@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { signOf } from '../data/astro';
+import { RANK_WORDS, chapterOf } from '../data/suits';
 import { SummonView } from '../components/SummonView';
 import { originalUrl } from '../summon/faces';
 import { useStage } from '../components/useStage';
+import { Emblem } from '../components/Emblem';
 import { layout } from '../logic/panels';
 import { useLang } from '../i18n';
 
@@ -32,7 +34,7 @@ export function CardPage({ id, save, onSave, reading }) {
 
   const boxes = stage.wide ? layout(focus, stage.width, stage.height, textHeight) : null;
   const place = key => boxes && { transform: `translate(${boxes[key].x}px, ${boxes[key].y}px) scale(${boxes[key].scale})` };
-  const sign = signOf(id), kind = { sign: 'Star sign', planet: 'Planet', element: 'Element' }[sign.kind];
+  const sign = signOf(id), suit = card.suit && chapterOf(card), road = cards.filter(c => c.suit === card.suit), kind = { sign: 'Star sign', planet: 'Planet', element: 'Element' }[sign.kind];
   // The Fool is numbered zero: he is the traveller, and the road of numbered cards starts after him
   const nth = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth', 'twentieth', 'twenty-first'][id - 1];
   const Title = reading ? 'h2' : 'h1', Frame = reading ? 'div' : 'main';
@@ -40,7 +42,7 @@ export function CardPage({ id, save, onSave, reading }) {
 
   return (
     <>
-    <Frame className={boxes ? 'card-page wide' : 'card-page'} data-focus={focus ?? 'none'}
+    <Frame className={boxes ? 'card-page wide' : 'card-page'} data-suit={card.suit ?? 'major'} data-focus={focus ?? 'none'}
       style={boxes && { width: stage.width, height: stage.height }}
       onClick={e => e.target === e.currentTarget && setFocus(null)}>
       <figure className="panel reference" style={place('original')}>
@@ -54,9 +56,11 @@ export function CardPage({ id, save, onSave, reading }) {
       <article className="panel book" style={boxes && { ...place('text'), maxHeight: boxes.text.maxHeight }} onClick={() => setFocus('text')}>
         <div ref={words}>
           {reading?.above}
-          <Title className="card-name"><span className="numeral">{card.numeral}</span> {card.name}</Title>
-          <p className="nth">{t(nth ? 'The {nth} card: {words}' : 'The traveller: {words}', { nth, n: id, words: list(card.keywords).toLowerCase() })}</p>
-          <p className="sign">{t('{kind}: {sign}', { kind: t(kind), sign: t(sign.name) })}</p>
+          <Title className="card-name">{card.numeral && <span className="numeral">{card.numeral}</span>} {card.name}</Title>
+          {suit ? <p className="nth">{t('Suit of {suit}: {words}', { suit: t(suit.name), words: list(card.keywords).toLowerCase() })}</p> : <p className="nth">{t(nth ? 'The {nth} card: {words}' : 'The traveller: {words}', { nth, n: id, words: list(card.keywords).toLowerCase() })}</p>}
+          <p className="sign">{sign.kind === 'decan' ? t('{planet} in {sign}', { planet: t(sign.name), sign: t(sign.sign) }) : t('{kind}: {sign}', { kind: t(kind), sign: t(sign.name) })}</p>
+          {/* the shortcut readers use: what the suit is about, and what the number does to it */}
+          {suit && <p className="recipe"><span><Emblem of={suit.key} />{t(suit.name)}<small>{t(suit.gist)}</small></span><b>+</b><span>{t(RANK_WORDS[card.rank - 1][0])}<small>{t(RANK_WORDS[card.rank - 1][1])}</small></span></p>}
           {reading?.says}
           {reading && <h3>{t('About this card')}</h3>}
           {(!reading || reading.turned) && <p className="short">{card.short}</p>}  {/* upright, the reading has just said it */}
@@ -76,12 +80,12 @@ export function CardPage({ id, save, onSave, reading }) {
         </div>
       </article>
     </Frame>
-    {/* how far along the Fool's road this card is */}
+    {/* how far along its road this card is: the Fool's for the Major Arcana, its suit's for the others */}
     {!reading && (
       <div className="road" aria-hidden="true">
-        <span>{cards[0].name}</span>
-        <ol>{cards.map(c => <li key={c.id} className={c.id === id ? 'here' : c.id < id ? 'walked' : undefined} />)}</ol>
-        <span>{cards[21].name}</span>
+        <span>{road[0].name}</span>
+        <ol>{road.map(c => <li key={c.id} className={c.id === id ? 'here' : c.id < id ? 'walked' : undefined} />)}</ol>
+        <span>{road.at(-1).name}</span>
       </div>
     )}
     </>

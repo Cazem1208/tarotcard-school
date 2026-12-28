@@ -1,3 +1,5 @@
+import { MINOR } from './minor';
+
 // All card text lives here. Written for this game; see CREDITS.md.
 const card = (id, numeral, name, keywords, short, upright, rKeywords, rShort, rText, symbols, love, work, money, journey) => ({
   id, numeral, name, keywords, short, upright,
@@ -6,7 +8,7 @@ const card = (id, numeral, name, keywords, short, upright, rKeywords, rShort, rT
   love, work, money, journey,
 });
 
-export const CARDS = [
+const MAJOR = [
   card(0, '0', 'The Fool', ['Beginnings', 'Trust', 'Adventure'],
     'A fresh start taken with an open heart.',
     'Something new is opening up. You do not know everything yet, and that is fine. Take the first step with curiosity, and keep your eyes open as you go.',
@@ -228,3 +230,6 @@ export const CARDS = [
     'A long-term goal reached.',
     'The journey is whole, and a new Fool can set out.'),
 ];
+
+// 0 to 21 are the Major Arcana; 22 to 77 are Wands, Cups, Swords, Pentacles, each from Ace to King.
+export const CARDS = [...MAJOR, ...MINOR];

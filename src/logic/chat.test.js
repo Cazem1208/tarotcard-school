@@ -1,6 +1,8 @@
 import { readingPayload, ask, ChatError } from './chat';
 import { TOPICS, SPREADS, meaning } from './reading';
 import { CARDS } from '../data/cards';
+import { VOICES } from '../i18n';
+import { parseRequest } from '../../worker/src/validate';
 
 const love = TOPICS.find(t => t.key === 'love');
 const three = SPREADS.find(s => s.key === 'time');
@@ -61,4 +63,12 @@ describe('ask', () => {
   });
   it('a non-JSON reply becomes a busy error', async () => { expect(await kindOf(async () => new Response('<html>', { status: 200 }))).toBe('busy'); });
   it('a reply with no text becomes a busy error', async () => { expect(await kindOf(async () => json(200, { left: 3 }))).toBe('busy'); });
+});
+
+test('the chat server accepts every card, both ways up, in both languages and on every topic', () => {
+  const one = SPREADS.find(s => s.key === 'one');
+  for (const voice of Object.values(VOICES)) for (const topic of TOPICS) for (const { id } of CARDS) for (const reversed of [false, true]) {
+    const reading = readingPayload(topic, topic.questions[0], one, [{ id, reversed }], voice);
+    expect([id, reversed, parseRequest({ reading, messages: [] }).ok]).toEqual([id, reversed, true]);
+  }
 });

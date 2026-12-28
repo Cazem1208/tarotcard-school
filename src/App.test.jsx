@@ -7,13 +7,14 @@ beforeAll(stubCanvas);
 test('home leads to the library and the lessons, games are coming soon', () => {
   render(<App />);
   expect(screen.getByRole('link', { name: /Card library/ }).getAttribute('href')).toBe('#/library');
-  expect(screen.getByRole('link', { name: /Three cards at a time/ }).getAttribute('href')).toBe('#/lessons');
+  expect(screen.getByRole('link', { name: /A few cards at a time/ }).getAttribute('href')).toBe('#/lessons');
   expect(screen.getByRole('link', { name: /Shuffle, cut and draw/ }).getAttribute('href')).toBe('#/reading');
   expect(screen.getAllByText(/coming soon/)).toHaveLength(2);
 });
-test('library shows all 22', () => {
+test('library shows all 78', () => {
   location.hash = '#/library';
   render(<App />);
+  expect(document.querySelectorAll('.library li')).toHaveLength(78);
   expect(screen.getAllByRole('link', { name: /^(0|[IVX]+) / })).toHaveLength(22);
 });
 test('follows the address when it changes', () => {

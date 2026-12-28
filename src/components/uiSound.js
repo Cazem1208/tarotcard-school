@@ -3,10 +3,10 @@
 import { createSound } from '../summon/sound';
 
 let ui = null;
-export function tap(name, muted) {
+export function tap(name, muted, arg) {
   ui ??= createSound();
   ui.setMuted(muted);
-  if (!muted) ui.play(name);
+  if (!muted) ui.play(name, arg);
 }
 // hovering must not be the first thing to open audio: browsers only allow that from a tap or key
 export function brush(muted) {

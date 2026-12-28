@@ -59,7 +59,7 @@ test.each([[0], [8]])('quiz %i never shows an original or names the card in the 
 });
 test('locked lessons are shown as locked, not linked', () => {
   render(<Lessons save={{ ...fresh, passed: [0] }} />);
-  expect(screen.getAllByRole('link')).toHaveLength(2);
+  expect(document.querySelectorAll('.lessons ol a')).toHaveLength(2);
   expect(screen.getAllByText('Locked')).toHaveLength(14);
 });
 test.each([[8], [15]])('reversed lesson %i shows every picture upright', id => {
@@ -74,8 +74,8 @@ test.each([[8], [15]])('reversed lesson %i shows every picture upright', id => {
     click('Next');
   }
 });
-test('the last lesson does not promise another', () => {
-  start(15); answer(5);
+test.each([[15], [23], [47]])('lesson %i, the last of its part, does not promise another', id => {
+  start(id); answer(5);
   expect(screen.queryByText(/next lesson is open/)).toBeNull();
   expect(screen.getByText('Passed. That was the last lesson on the road.')).toBeTruthy();
 });
@@ -86,4 +86,19 @@ test('Escape closes an enlarged original', () => {
   expect(button.getAttribute('aria-expanded')).toBe('true');
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(button.getAttribute('aria-expanded')).toBe('false');
+});
+test('number keys answer', () => {
+  start(16);
+  const id = Number(screen.getByTestId('question').dataset.cardId);
+  const at = screen.getAllByTestId('option').findIndex(b => b.textContent === CARDS[id].name);
+  fireEvent.keyDown(window, { key: String(at + 1) });
+  expect(screen.getByRole('status').textContent).toBe('Correct.');
+  fireEvent.keyDown(window, { key: '1' }); // a second press changes nothing
+  expect(screen.getByRole('status').textContent).toBe('Correct.');
+});
+test('each part of the deck shows its own lessons and how far she is', () => {
+  render(<Lessons save={{ ...fresh, passed: [24] }} chapter="cups" />);
+  expect(document.querySelectorAll('.lessons ol li')).toHaveLength(8);
+  expect(screen.getByRole('link', { name: /^Cups/ }).textContent).toContain('1/8');
+  expect(screen.getByText('Passed')).toBeTruthy();
 });

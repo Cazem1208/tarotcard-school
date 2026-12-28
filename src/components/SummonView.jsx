@@ -6,6 +6,14 @@ import { summonFor } from '../summon/index';
 import { getFace } from '../summon/faces';
 import { useLang } from '../i18n';
 
+// under a mouse the card tips toward the pointer and catches the light; a finger just taps
+function lean(e) {
+  if (e.pointerType === 'touch') return;
+  const box = e.currentTarget.getBoundingClientRect(), set = (k, v) => e.currentTarget.style.setProperty(k, v.toFixed(3));
+  set('--mx', (e.clientX - box.left) / box.width - .5); set('--my', (e.clientY - box.top) / box.height - .5); set('--lit', 1);
+}
+const level = e => ['--mx', '--my', '--lit'].forEach(k => e.currentTarget.style.removeProperty(k));
+
 export function SummonView({ card, settings, onSettings, style, onTap, autoPlay = false, onFinished }) {
   const { t } = useLang();
   const canvas = useRef(null), player = useRef(null);
@@ -39,7 +47,9 @@ export function SummonView({ card, settings, onSettings, style, onTap, autoPlay 
 
   return (
     <div className="panel summon" style={style}>
-      <canvas ref={canvas} width="600" height="900" onClick={tap} aria-label={t('{card} card. Tap to summon it, tap again to enlarge it.', { card: card.name })} />
+      <div className="foil" onPointerMove={lean} onPointerLeave={level}>
+        <canvas ref={canvas} width="600" height="900" onClick={tap} aria-label={t('{card} card. Tap to summon it, tap again to enlarge it.', { card: card.name })} />
+      </div>
       <div className="controls">
         <button type="button" onClick={() => run('play')}>{show.started ? t('Replay') : t('Play')}</button>
         <button type="button" disabled={!show.started} onClick={() => run(show.paused ? 'resume' : 'pause')}>{show.paused ? t('Resume') : t('Pause')}</button>

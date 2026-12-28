@@ -8,6 +8,19 @@ export const WORDS_ZH = {
   'Lessons': '课程',
   'Language': '语言',
 
+  // the five parts of the deck
+  'Parts of the deck': '牌的各部分', 'All 78': '全部78张',
+  'Major Arcana': '大阿尔卡那', 'The big chapters of a life': '人生的重大篇章',
+  'Wands': '权杖', 'Fire: what drives you': '火：是什么推动着你', 'drive and action': '动力与行动',
+  'Cups': '圣杯', 'Water: what you feel': '水：你的感受', 'feelings and love': '感情与爱',
+  'Swords': '宝剑', 'Air: what you think and say': '风：你的想法与言语', 'thoughts and words': '思想与言语',
+  'Pentacles': '星币', 'Earth: work, money and home': '土：工作、金钱与家', 'work, money and home': '工作、金钱与家',
+  'Ace': '王牌', 'a beginning': '开端', 'Two': '二', 'a choice or a meeting': '选择或相遇', 'Three': '三', 'first growth': '初步成长',
+  'Four': '四', 'a pause, something solid': '停顿，稳固', 'Five': '五', 'trouble and change': '困难与变化', 'Six': '六', 'help and balance': '帮助与平衡',
+  'Seven': '七', 'a test': '考验', 'Eight': '八', 'movement and effort': '行动与努力', 'Nine': '九', 'nearly there': '快要到了',
+  'Ten': '十', 'the end of the story': '故事的结尾', 'Page': '侍从', 'someone learning': '正在学习的人', 'Knight': '骑士', 'someone on the move': '正在行动的人',
+  'Queen': '王后', 'someone who cares for it': '用心照料的人', 'King': '国王', 'someone who leads with it': '以此带领别人的人',
+
   // home
   'Mute': '静音',
   'Tap anywhere to start the music': '点一下任意位置，开始播放音乐',
@@ -18,7 +31,9 @@ export const WORDS_ZH = {
   'Shuffle, cut and draw your own reading': '洗牌、切牌、抽牌，为自己占卜',
   'Book of': '塔罗',
   'lessons': '课本',
-  'Three cards at a time, then a short quiz': '每次学三张牌，再做个小测验',
+  'A few cards at a time, then a short quiz': '每次学几张牌，再做个小测验',
+  'Turn over one card for today': '为今天翻开一张牌',
+  '{card}, reversed': '{card}（逆位）',
   'Reading challenge: coming soon': '解牌挑战：敬请期待',
   'Card battle: coming soon': '卡牌对战：敬请期待',
   'Music by': '音乐作者：',
@@ -28,10 +43,16 @@ export const WORDS_ZH = {
   'Choose one': '请选择',
   '{sign}, {dates}': '{sign}，{dates}',
   '{sign}\'s card is ': '{sign}对应的牌是',
-  '. It is glowing below.': '。它正在下面发光。',
+  '. Its three Minor cards are ': '。它的三张小阿尔卡那牌是',
+  '. They are glowing below.': '。它们正在下面发光。',
+  'You have learned {n} of 78 cards.': '78张牌中，你已经学会了{n}张。',
+  'Find a card': '找一张牌',
+  'A name or a word, like love': '牌名或词语，比如“爱”',
+  'No card matches “{words}”.': '没有找到与“{words}”相符的牌。',
+  'Learned': '已学会',
   'Aries': '白羊座', 'Taurus': '金牛座', 'Gemini': '双子座', 'Cancer': '巨蟹座', 'Leo': '狮子座', 'Virgo': '处女座',
   'Libra': '天秤座', 'Scorpio': '天蝎座', 'Sagittarius': '射手座', 'Capricorn': '摩羯座', 'Aquarius': '水瓶座', 'Pisces': '双鱼座',
-  'air': '风', 'water': '水', 'fire': '火',
+  'air': '风', 'water': '水', 'fire': '火', 'earth': '土',
   'Mercury': '水星', 'the Moon': '月亮', 'Venus': '金星', 'Jupiter': '木星', 'Mars': '火星', 'the Sun': '太阳', 'Saturn': '土星',
   '21 Mar to 19 Apr': '3月21日至4月19日', '20 Apr to 20 May': '4月20日至5月20日', '21 May to 20 Jun': '5月21日至6月20日',
   '21 Jun to 22 Jul': '6月21日至7月22日', '23 Jul to 22 Aug': '7月23日至8月22日', '23 Aug to 22 Sep': '8月23日至9月22日',
@@ -41,6 +62,8 @@ export const WORDS_ZH = {
   // a card page
   'Star sign': '星座', 'Planet': '行星', 'Element': '元素',
   '{kind}: {sign}': '{kind}：{sign}',
+  '{planet} in {sign}': '{planet}落在{sign}',
+  'Suit of {suit}: {words}': '{suit}牌组：{words}',
   '1909 original of {card}': '{card}的1909年原版牌',
   'The 1909 original,': '1909年原版，',
   'drawn by Pamela Colman Smith': '帕梅拉·科尔曼·史密斯 绘',
@@ -55,7 +78,7 @@ export const WORDS_ZH = {
   'Play': '播放', 'Replay': '重播', 'Pause': '暂停', 'Resume': '继续', 'Skip': '跳过', 'Less shaking': '减少晃动',
 
   // lessons
-  'Each lesson is a stop on the Fool\'s road. Pass its quiz to open the next.': '每一课都是愚者旅途中的一站。通过小测验，就能打开下一课。',
+  'Each lesson is a stop on the road. Pass its quiz to open the next. You can begin any part of the deck when you like.': '每一课都是旅途中的一站。通过小测验，就能打开下一课。牌的任何一部分，你都可以随时开始学。',
   'Upright': '正位',
   'Lesson {n}': '第{n}课',
   'Lesson {n}, reversed': '第{n}课：逆位',
@@ -138,7 +161,10 @@ export const WORDS_ZH = {
   // Ask the Stars: the table
   'Start again': '重新开始',
   'What is on your mind?': '你在想什么？',
-  'Readers start with one clear topic. This table uses the 22 Major Arcana, the big themes of a full 78-card deck.': '占卜从一个清楚的主题开始。这张桌子用的是22张大阿尔卡那，也就是整副78张牌里的重大主题。',
+  'Readers start with one clear topic. Then the whole deck of 78 is shuffled for you.': '占卜从一个清楚的主题开始，然后为你洗好整副78张牌。',
+  'Which cards': '用哪些牌',
+  'All 78 cards': '全部78张牌', 'Everyday life and the big themes': '日常生活与重大主题',
+  'Only the 22 Major Arcana': '只用22张大阿尔卡那', 'Easier while you are learning': '学习阶段更容易',
   '{topic}: hold one question in mind': '{topic}：在心里想好一个问题',
   'Or write your own': '或写下你自己的问题',
   'Open questions work best: what, how': '开放式的问题最好：什么、怎样',
@@ -173,6 +199,19 @@ export const WORDS_ZH = {
   'Look at the cards together. What do they have in common, and which one surprised you?': '把这些牌放在一起看。它们有什么共同点？哪一张让你意外？',
   'A reading is a way to think a question through. It does not decide what happens next.': '占卜是把一个问题想清楚的方式，它不会决定接下来发生什么。',
 
+  '{n} of these cards are Major Arcana: this is about something big.': '其中{n}张是大阿尔卡那：这件事对你很重要。',
+  '{n} of these cards are {suit}, so look at {gist}.': '其中{n}张是{suit}，多留意{gist}。',
+
+  // the journal
+  'My journal': '我的占卜日记',
+  'Your finished readings, kept on this device only. Come back later and see what came true.': '你完成的占卜都记在这里，只保存在这台设备上。以后再回来看看，哪些成真了。',
+  'Nothing here yet. Finish a reading and it will be written down for you.': '这里还是空的。完成一次占卜，它就会替你记下来。',
+  'My notes': '我的笔记',
+  'Write a note for your journal': '为日记写一句话',
+  'What did it say to you? What happened after?': '它对你说了什么？后来发生了什么？',
+  'Remove this reading for good?': '要永久删除这次占卜吗？',
+  'Remove': '删除', 'Keep it': '保留',
+
   // the chat
   'Ask about your reading': '聊聊你的占卜',
   'Talk about your reading': '聊聊你的占卜',
@@ -187,6 +226,7 @@ export const WORDS_ZH = {
   'Send': '发送',
   '{n} left today': '今天还剩{n}条',
   'Why does {card} being reversed matter here?': '{card}逆位在这里有什么意义？',
+  'What does {card} mean for me?': '{card}对我意味着什么？',
   'What does {card} mean for me in the {place} place?': '{card}在“{place}”这个位置，对我意味着什么？',
   'How do these cards connect to each other?': '这些牌之间有什么联系？',
   'How does {card} fit my {topic} question?': '{card}和我关于“{topic}”的问题有什么关系？',

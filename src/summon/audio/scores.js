@@ -1,12 +1,14 @@
 // One soundtrack per card: music for its meaning, sounds for its story.
 // cues: [second, effect] timed to the picture. every: [first second, gap, effect].
 import { part } from './score';
+import { MINOR_SCORES } from './minor';
 
 const x = (text, n) => Array(n).fill(text).join(' ');
 // `level` lifts the quiet cards and holds back the busy ones, so none is hard to hear or much too loud
 const score = (bpm, parts, { at = .2, level = 1, cues = [], every = [] } = {}) => ({ bpm, at, parts: parts.map(([voice, vol, text]) => part(voice, vol * level, text)), cues, every });
 
 export const SCORES = {
+  ...MINOR_SCORES,
   // The Fool: a skipping tune for someone who sets out without a care
   0: score(116, [
     ['flute', .9, 'G5:.5 E5:.5 C5:.5 E5:.5 G5:1 A5:1 | G5:.5 E5:.5 D5:.5 E5:.5 C5:2 | F5:.5 A5:.5 C6:1 B5:.5 G5:.5 E5:1 | D5:.5 E5:.5 F5:.5 D5:.5 C5:2'],

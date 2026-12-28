@@ -4,7 +4,7 @@ import { CARDS } from '../../data/cards';
 
 test('every card has its own soundtrack', () => {
   expect(CARDS.every(c => SCORES[c.id])).toBe(true);
-  expect(new Set(CARDS.map(c => JSON.stringify(SCORES[c.id]))).size).toBe(22);
+  expect(new Set(CARDS.map(c => JSON.stringify(SCORES[c.id]))).size).toBe(CARDS.length);
 });
 test.each(Object.entries(SCORES))('card %s: parts line up and every sound exists', (_, s) => {
   const longest = Math.max(...s.parts.map(p => p.beats));

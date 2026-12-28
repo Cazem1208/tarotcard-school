@@ -4,7 +4,11 @@ import { W, H, clamp, dusk, banner, drawCard } from './paper';
 const FLIP = 0.7, ACT = 1.5, PLAIN_BANNER = 0.4, STALE = 0.25;
 // Between the flip and the burst the card trembles, faintly at first. Then it snaps.
 const TREMBLE = 3.5, SNAP = 16, SNAP_TIME = 0.6, POP = 0.08; // in pixels, seconds and a share of its size
-const SCRAPS = ['#fff3c4', '#e8b844', '#f4ecd8', '#c9506a'];
+// the torn paper of the burst, in the colours of the suit
+const SCRAPS = {
+  major: ['#fff3c4', '#e8b844', '#f4ecd8', '#c9506a'], wands: ['#fff3c4', '#ff9a3c', '#e8542a', '#f7c95a'], cups: ['#e6f6ff', '#6fb8e0', '#f29ab0', '#3f7fb0'],
+  swords: ['#ffffff', '#c4d0e4', '#8f9cc4', '#e8dcf4'], pentacles: ['#fff0b0', '#e8b844', '#7ab86a', '#c98f2c'],
+};
 
 // Events that are due now. Ones missed by more than a moment are dropped so sounds never pile up.
 export function dueEvents(events, fired, u) {
@@ -21,7 +25,7 @@ export function createPlayer(canvas, { card, summon, face, settings, sound, hint
   onFinished, hold = 2.5, // called once the show has settled and had a moment to be enjoyed
   now = () => performance.now(), raf = f => requestAnimationFrame(f), caf = id => cancelAnimationFrame(id) }) {
   const g = canvas.getContext('2d');
-  const label = `${card.numeral}  ${card.name}`;
+  const label = [card.numeral, card.name].filter(Boolean).join('  '), scraps = SCRAPS[card.suit ?? 'major'];
   let start = null, frameId = null, previous = 0, gentle = false, revealed = false, dead = false, visible = true, pausedAt = null, bits = [], told = false;
   const fired = new Set();
 
@@ -86,7 +90,7 @@ export function createPlayer(canvas, { card, summon, face, settings, sound, hint
     const go = 1 - Math.exp(-u * 4), life = 1 - u / 1.1;
     for (let i = 0; i < 60; i++) {
       const a = i * 2.4, v = 0.5 + ((i * 37) % 10) / 10, size = 8 + ((i * 53) % 9);
-      g.globalAlpha = life; g.fillStyle = SCRAPS[i % 4];
+      g.globalAlpha = life; g.fillStyle = scraps[i % 4];
       g.save(); g.translate(W / 2 + Math.cos(a) * (230 + go * 230 * v), H / 2 + Math.sin(a) * (350 + go * 260 * v) + u * u * 200); g.rotate(a + u * (1 + i % 7));
       g.fillRect(-size / 2, -size / 4, size, size / 2); g.restore();
     }

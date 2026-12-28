@@ -2,12 +2,13 @@ import { Face } from '../components/Face';
 import { Back } from '../components/Back';
 import { Wheel } from '../components/Wheel';
 import { Lanterns } from '../components/Lanterns';
+import { Daily } from '../components/Daily';
 import { useTrack } from '../components/useTrack';
 import { tap, brush } from '../components/uiSound';
 import { HOME_TRACK } from '../data/tracks';
 import { useLang } from '../i18n';
 
-const FAN = [0, 8, 4, 17, 13, 18, 19];
+const FAN = [0, 36, 8, 17, 61, 19, 72]; // a few from every part of the deck
 // the card under the pointer leans toward it, and the light slides across
 function lean(e) {
   const box = e.currentTarget.getBoundingClientRect();
@@ -44,6 +45,7 @@ export function Home({ save, onSave }) {
         </ul>
       </div>
       <nav className="things">
+        <Daily save={save} onSave={onSave} />
         <a className="thing library-door" href="#/library" {...touch('deck')}>
           <span className="deck" aria-hidden="true"><Back /><Back /><Back /></span>
           <strong>{t('Card library')}</strong><span>{t('Open any card and watch it come alive')}</span>
@@ -54,7 +56,7 @@ export function Home({ save, onSave }) {
         </a>
         <a className="thing" href="#/lessons" {...touch('page')}>
           <span className="tome" aria-hidden="true"><em>{t('Book of')}<br />{t('lessons')}</em></span>
-          <strong>{t('Lessons')}</strong><span>{t('Three cards at a time, then a short quiz')}</span>
+          <strong>{t('Lessons')}</strong><span>{t('A few cards at a time, then a short quiz')}</span>
         </a>
       </nav>
       <ul className="later"><li>{t('Reading challenge: coming soon')}</li><li>{t('Card battle: coming soon')}</li></ul>

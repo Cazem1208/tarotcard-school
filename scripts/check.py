@@ -55,7 +55,7 @@ with sync_playwright() as p:
     # speed with a CPU four times slower
     pg = b.new_page(viewport={'width': 360, 'height': 780})
     cdp = pg.context.new_cdp_session(pg); cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
-    for card in range(22):
+    for card in range(78):
         pg.goto('about:blank'); pg.goto(URL + f'#/card/{card}')
         t = pg.evaluate("""() => new Promise(done => { const look = () => document.querySelector('canvas') ? done(performance.now()) : setTimeout(look, 20); look(); })""")
         pg.get_by_role('button', name='Play').click()

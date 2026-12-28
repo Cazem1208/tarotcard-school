@@ -12,5 +12,7 @@ css = re.search(r'<link rel="stylesheet" crossorigin href="([^"]+)">', html)
 code = read(js[1]).replace('</script', '<\\/script')
 html = html.replace(js[0], '').replace(css[0], f'<style>{read(css[1])}</style>')
 html = html.replace('</body>', f'<script type="module">{code}</script>\n</body>')
-shutil.copytree(out / 'music', root / 'dist/music', dirs_exist_ok=True)  # the music stays beside the page
+for folder in ('music', 'rws', 'app'):  # these stay beside the page
+    shutil.copytree(out / folder, root / 'dist' / folder, dirs_exist_ok=True)
+shutil.copy(root / 'public/manifest.webmanifest', root / 'dist')
 (root / 'dist/card-school.html').write_text(html, encoding='utf-8', newline='\n')

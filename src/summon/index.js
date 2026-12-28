@@ -21,17 +21,20 @@ import * as world from './cards/world';
 import * as emperor from './cards/emperor';
 import * as tower from './cards/tower';
 import * as star from './cards/star';
+import { MINOR } from './minor';
 import { EFFECTS } from './effects';
 import { SCORES } from './audio/scores';
 import { smooth } from './paper';
 
 const BUILT = { 0: fool, 1: magician, 2: priestess, 3: empress, 5: hierophant, 6: lovers, 7: chariot, 8: strength, 9: hermit, 10: wheel, 11: justice, 12: hanged, 13: death, 14: temperance, 15: devil, 4: emperor, 16: tower, 17: star, 18: moon, 19: sun, 20: judgement, 21: world };
+MINOR.forEach((create, i) => { BUILT[22 + i] = { create }; });
 // Each summon holds several full-size pictures, so only the last few stay in memory.
 const KEEP = 3, made = new Map();
 
 // the card's own show, with its story effects painted over it
 function build(id) {
   const summon = BUILT[id].create(), extra = EFFECTS[id];
+  if (!extra) return summon; // the Minor Arcana carry their effects in their own scenes
   return {
     ...summon,
     draw(g, u, fx) {

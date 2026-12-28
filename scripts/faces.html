@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<body style="margin:0;background:#1b1638;display:flex;flex-wrap:wrap;gap:4px">
+<script type="module">
+  // scripts/faces.html?w=200&at=2.5#0,1,2: finished pictures side by side. `at` shows that second of the show instead.
+  import { summonFor } from '../src/summon/index';
+  import { getFace } from '../src/summon/faces';
+  const ask = new URLSearchParams(location.search), w = Number(ask.get('w') ?? 200), at = ask.get('at');
+  const quiet = new Proxy({}, { get: () => () => {} });
+  for (const id of location.hash.slice(1).split(',').map(Number)) {
+    const shots = at ? at.split(',').map(u => {
+      const c = document.createElement('canvas'); c.width = 600; c.height = 900;
+      const s = summonFor(id); s.draw(c.getContext('2d'), u === 'end' ? s.settleAt + 1 : Number(u), quiet); return c;
+    }) : [getFace(id)];
+    for (const shot of shots) { const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * shot.height / shot.width); c.title = id; c.getContext('2d').drawImage(shot, 0, 0, c.width, c.height); document.body.append(c); }
+    await new Promise(r => setTimeout(r));
+  }
+  window.ready = true;
+</script>

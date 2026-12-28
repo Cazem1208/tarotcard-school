@@ -19,7 +19,7 @@ export function suggestions({ cards, topic }, { t } = VOICES.en) {
   const flipped = cards.find(c => c.reversed);
   const list = [
     flipped && t('Why does {card} being reversed matter here?', { card: flipped.name }),
-    t('What does {card} mean for me in the {place} place?', { card: middle.name, place: middle.position.toLowerCase() }),
+    cards.length === 1 ? t('What does {card} mean for me?', { card: middle.name }) : t('What does {card} mean for me in the {place} place?', { card: middle.name, place: middle.position.toLowerCase() }),
     cards.length > 1 ? t('How do these cards connect to each other?') : t('How does {card} fit my {topic} question?', { card: cards[0].name, topic: topic.toLowerCase() }),
     t('What is one thing I can do with this reading?'),
   ].filter(Boolean);
@@ -36,7 +36,12 @@ function Said({ text, animate }) {
     const t = setInterval(() => { at = Math.min(body.length, at + 4); setShown(at); if (at >= body.length) clearInterval(t); }, 20);
     return () => clearInterval(t);
   }, [body]);
-  return body.slice(0, shown).split(/\n+/).map((p, i) => <p key={i}>{p}</p>);
+  // the letters still to come already take up their room, so the page does not move while she reads
+  let from = 0;
+  return body.split(/\n+/).map((p, i) => {
+    const cut = Math.max(0, Math.min(p.length, shown - from)); from += p.length + 1;
+    return <p key={i}>{p.slice(0, cut)}{cut < p.length && <span className="unsaid" aria-hidden="true">{p.slice(cut)}</span>}</p>;
+  });
 }
 
 // `store` outlives the screen, so leaving to look at a card and coming back does not ask the stars again
@@ -70,7 +75,11 @@ export function Chat({ reading, signature, store, url, fetchImpl, online = typeo
     if (!store.inflight && !store.messages.length && !store.error) request([]);
     return () => { store.fresh = -1; /* an answer she has already seen does not type itself out again */ if (store.notify === rerender) store.notify = null; };
   }, []);
-  useEffect(() => { log.current?.scrollTo?.({ top: log.current.scrollHeight }); });
+  // a new answer is shown from its first line; anything else (her question, the waiting line) from the bottom
+  useEffect(() => {
+    const box = log.current, last = box?.lastElementChild;
+    if (last) box.scrollTo?.({ top: last.classList.contains('stars') ? last.offsetTop - box.offsetTop : box.scrollHeight, behavior: calm() ? 'auto' : 'smooth' });
+  }, [store.messages.length, store.inflight]);
 
   if (!url) return null;
   if (!online) {

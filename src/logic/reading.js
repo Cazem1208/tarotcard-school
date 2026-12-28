@@ -25,8 +25,8 @@ export const SPREADS = [
 ];
 export const spreadsFor = topic => SPREADS.filter(s => s.key !== 'relationship' || topic === 'love');
 
-export function shuffle(rng = Math.random, reversals = true) {
-  const deck = CARDS.map(c => c.id);
+export function shuffle(rng = Math.random, reversals = true, majorOnly = false) {
+  const deck = CARDS.filter(c => !majorOnly || !c.suit).map(c => c.id);
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   return deck.map(id => ({ id, reversed: reversals && rng() < .3 }));
 }

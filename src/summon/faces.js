@@ -2,16 +2,19 @@
 import { FACE_W, FACE_H, sheet } from './paper';
 import { summonFor } from './index';
 
-const originals = import.meta.glob('../assets/rws/*.webp', { eager: true, query: '?url', import: 'default' });
-export const originalUrl = id => originals[`../assets/rws/${String(id).padStart(2, '0')}.webp`];
+// the pictures lie beside the page, so only the ones being looked at are fetched
+export const originalUrl = id => `rws/${String(id).padStart(2, '0')}.webp`;
 
-const faces = {}, urls = {};
+// a canvas is large, so only the last few are kept; the small pictures made from them all stay
+const KEEP = 6, faces = new Map(), urls = {};
 
 export function getFace(id) {
-  if (faces[id]) return faces[id];
+  if (faces.has(id)) return faces.get(id);
   const face = sheet(FACE_W, FACE_H), c = face.getContext('2d');
   summonFor(id).paintFace(c);
-  return (faces[id] = face);
+  faces.set(id, face);
+  if (faces.size > KEEP) faces.delete(faces.keys().next().value);
+  return face;
 }
 
 export const hasFace = id => !!urls[id];
